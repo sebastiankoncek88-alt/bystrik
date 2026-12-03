@@ -223,6 +223,7 @@ function genCapped(t) {
   const n = genNums(best); if (n.length) { GEN_RECENT.push(n); if (GEN_RECENT.length > 6) GEN_RECENT.shift(); }
   return best;
 }
+let ANS_POS = [];
 function makeQuestion(t, mode) {
   let q;
   if (t.gen) {
@@ -250,7 +251,9 @@ function makeQuestion(t, mode) {
   }
   if (!q.ex) q.ex = autoEx(q);
   q.key = q.text + q.html + q.answer;
-  q.options = q.keep ? q.keep.slice() : shuffle([...new Set(q.options)]);
+  q.options = shuffle([...new Set(q.keep ? q.keep : q.options)]);
+  /* správna odpoveď nesmie byť stále na tom istom mieste (najviac 2× za sebou) */
+  if (q.options.length >= 2) { for (let k = 0; k < 8; k++) { const pos = q.options.indexOf(q.answer); if (!(ANS_POS.length >= 1 && ANS_POS.slice(-2).every(x => x === pos)) && !(ANS_POS.length && pos === ANS_POS[ANS_POS.length - 1] && Math.random() < .5)) break; q.options = shuffle(q.options); } ANS_POS.push(q.options.indexOf(q.answer)); if (ANS_POS.length > 6) ANS_POS.shift(); }
   if (q.numeric && mode === 'quiz' && Math.random() < .4) q.input = true;
   return q;
 }
