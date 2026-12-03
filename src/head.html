@@ -3218,6 +3218,43 @@ html.xmas:not(.adult) .card.bag2::before,html.xmas:not(.adult) .lsubj::before{co
 html.xmas .nav3 button.on,html.xmas .nav button.on{background:linear-gradient(135deg,#E5484D,#C8323A)!important;color:#fff}
 html.xmas .bigplay{background:linear-gradient(135deg,#E5484D,#C8323A)!important;box-shadow:0 5px 0 #8E1626!important}
 html.lite.xmas body::before,html.lite.xmas .topbar::after,html.lite.xmas .top::after{animation:none}
+
+/* Vianoce v menu */
+.nav3 .nxt .ni{font-size:26px!important;line-height:1!important;display:block}
+.nav3 .nxt .ni img.emo{width:28px;height:28px}
+.nav3 .nxt:not(.on) .ni{animation:advnav 2.4s ease-in-out infinite!important}@keyframes advnav{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg) scale(1.08)}}
+.nav3 button.nxt.on{background:linear-gradient(135deg,#22A65A,#137A3E)!important;box-shadow:0 4px 0 #0C5A2C,0 10px 18px -8px #22A65A!important}
+.nav3 button{padding:6px 10px!important}
+/* tmavomodrá obrazovka v advente */
+html.advbg,html.advbg body{background:#141040!important}
+html.advbg .top,html.advbg .topbar{background:#141040!important;color:#fff}
+html.advbg .top .who b{color:#fff}
+html.advbg .nav3{background:#1F1858!important}html.advbg .nav3 button:not(.on){color:#B9B4E8!important}
+html.advbg .advbub{background:#241C66;color:#fff}
+html.advbg .advview{padding-bottom:110px}
+html.advbg .advlist{background:transparent;padding:6px 0 0}
+html.advbg .view{animation-duration:.5s}
+
+.advtw{animation:advtw 2.8s ease-in-out infinite}@keyframes advtw{50%{opacity:.2}}
+.advmoon{transform-box:fill-box;transform-origin:center;animation:advmoon 4s ease-in-out infinite}@keyframes advmoon{50%{transform:scale(1.25);opacity:.2}}
+.advshoot{opacity:0;animation:advshoot 7s ease-in 2s infinite}@keyframes advshoot{0%{transform:translate(120px,20px);opacity:0}3%{opacity:1}12%{transform:translate(260px,70px);opacity:0}100%{opacity:0}}
+.advview .advstage{animation:advin .7s cubic-bezier(.2,.9,.3,1.1) backwards}@keyframes advin{from{transform:scale(.92) translateY(14px);opacity:0}}
+.advdc{animation:advcard .5s cubic-bezier(.2,.9,.3,1.2) backwards}.advdc:nth-child(n){animation-delay:calc(var(--i,0)*30ms)}@keyframes advcard{from{transform:translateY(16px) scale(.95);opacity:0}}
+.advdc:active{transform:scale(.96)}
+html.lite .advtw,html.lite .advmoon,html.lite .advshoot,html.lite .advview .advstage,html.lite .advdc{animation:none}
+/* jemné doladenie tlačidiel */
+.btn,.card.press{transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
+.btn:active,.card.press:active{transform:translateY(2px) scale(.98)}
+
+html.advbg #app,html.advbg .app,html.advbg main.view{background:transparent}
+html.advbg body,html.advbg #app{background:#141040!important}
+html.advbg .top .iconbtn{background:#2A2270!important;color:#fff!important;box-shadow:none!important;border:0!important}
+html.advbg .top .pill2,html.advbg .top .coinchip{background:#2A2270!important;color:#fff!important;box-shadow:none!important}
+
+html.advbg header.top,html.advbg header.top.top2{background:#141040!important;box-shadow:none!important;border:0!important}
+html.advbg header.top::before{background:#141040!important}
+.advdc,.advdc .dt,.advdc b,.advdc small{text-align:left!important}
+.advdc .dt{flex:1}
 </style>
 <svg width="0" height="0" style="position:absolute\" aria-hidden="true"><defs><radialGradient id="bfur" cx="34%" cy="24%" r="92%"><stop offset="0" stop-color="#E9B67C"/><stop offset=".38" stop-color="#C98949"/><stop offset=".78" stop-color="#975924"/><stop offset="1" stop-color="#673513"/></radialGradient><radialGradient id="bfur2" cx="36%" cy="26%" r="88%"><stop offset="0" stop-color="#E0A465"/><stop offset=".6" stop-color="#A86A33"/><stop offset="1" stop-color="#6A3A18"/></radialGradient><linearGradient id="b3shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#3A1E08" stop-opacity="0"/><stop offset="1" stop-color="#3A1E08" stop-opacity=".38"/></linearGradient><radialGradient id="b3gloss" cx="33%" cy="17%" r="30%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="b3rim" cx="50%" cy="45%" r="55%"><stop offset=".82" stop-color="#FFD9A8" stop-opacity="0"/><stop offset="1" stop-color="#FFD9A8" stop-opacity=".28"/></radialGradient><radialGradient id="bbelly" cx="50%" cy="28%" r="80%"><stop offset="0" stop-color="#FFF2DC"/><stop offset="1" stop-color="#D9AE80"/></radialGradient><radialGradient id="beye" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#6B4028"/><stop offset=".55" stop-color="#2E1A14"/><stop offset="1" stop-color="#1A0E0A"/></radialGradient><radialGradient id="bear" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#F7D6B4"/><stop offset="1" stop-color="#E3AE86"/></radialGradient><radialGradient id="bsnout" cx="42%" cy="30%" r="78%"><stop offset="0" stop-color="#FFF6E6"/><stop offset=".6" stop-color="#F1D4AB"/><stop offset="1" stop-color="#D2A878"/></radialGradient><radialGradient id="bcheek" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FF7F9A" stop-opacity=".8"/><stop offset="1" stop-color="#FF7F9A" stop-opacity="0"/></radialGradient><linearGradient id="bbow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FD3A5"/><stop offset="1" stop-color="#1F9D78"/></linearGradient><radialGradient id="cg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFF4B0"/><stop offset=".45" stop-color="#FFD23F"/><stop offset="1" stop-color="#E09A00"/></radialGradient><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE77A"/><stop offset="1" stop-color="#C77F00"/></linearGradient></defs><symbol id="coin" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="url(#cg2)"/><circle cx="20" cy="20" r="15.5" fill="url(#cg)" stroke="#B87400" stroke-width="1.2"/><g stroke="#C98200" stroke-width="2" stroke-linecap="round"><path d="M20 7.5v3.5M20 29v3.5M7.5 20h3.5M29 20h3.5M11.2 11.2l2.4 2.4M26.4 26.4l2.4 2.4M28.8 11.2l-2.4 2.4M13.6 26.4l-2.4 2.4"/></g><circle cx="20" cy="20" r="5.5" fill="#FFB800" stroke="#C98200" stroke-width="1.5"/><path d="M12 12.5a11 11 0 0 1 9-4.5" stroke="#FFFBE0" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/></symbol></svg>
 <div class="blobs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
