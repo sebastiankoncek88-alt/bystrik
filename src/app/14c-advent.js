@@ -60,19 +60,23 @@ function advTreeSvg(st, id, mini) {
   const NC = ['#2C7A3C', '#3E9A48', '#5CBF5A', '#7DD27A', '#1F5E2E'];
   const needles = [[378, 118], [355, 152], [402, 160], [330, 205], [372, 208], [420, 200], [300, 245], [342, 248], [388, 245], [432, 240], [468, 248], [262, 300], [300, 305], [340, 300], [382, 302], [424, 298], [462, 302], [500, 298], [244, 352], [284, 356], [326, 350], [370, 356], [414, 352], [456, 356], [498, 350], [540, 356], [214, 408], [256, 412], [300, 406], [344, 412], [388, 406], [432, 412], [476, 406], [520, 412], [562, 406], [598, 412]]
     .map(([x, y], k) => `<path d="M${x - 11} ${y} q11 12 22 0" stroke="${NC[(k * 7) % 5]}" stroke-width="${k % 3 ? 3 : 3.6}" fill="none" stroke-linecap="round" opacity="${k % 4 ? .85 : 1}"/>`).join('');
-  /* sneh leží na vrchu koncov vetiev, s cencúľmi */
-  const snow = (d, drips) => `<path d="${d}" fill="#FFFFFF"/><path d="${d}" fill="#DDE8FA" transform="translate(0 3)" opacity=".55"/><path d="${d}" fill="#FFFFFF"/>${drips || ''}`;
-  const drip = (x, y, h) => `<path d="M${x - 5} ${y} Q${x - 4} ${y + h} ${x} ${y + h + 4} Q${x + 4} ${y + h} ${x + 5} ${y}Z" fill="#FFFFFF"/>`;
+  /* sneh: mäkké záveje po hornej hrane vetiev (hrubšie v strede, zaoblené konce, dole okrúhle „kvapky“) */
+  const drift = (x0, y0, cx, cy, x1, y1, th, k) => { const N = 28, top = [], bot = [];
+    for (let i = 0; i <= N; i++) { const u = i / N, px = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1, py = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy + u * u * y1;
+      let tx = 2 * (1 - u) * (cx - x0) + 2 * u * (x1 - cx), ty = 2 * (1 - u) * (cy - y0) + 2 * u * (y1 - cy); const L = Math.hypot(tx, ty) || 1; tx /= L; ty /= L; let nx = -ty, ny = tx; if (ny < 0) { nx = -nx; ny = -ny; }
+      const env = Math.pow(Math.sin(u * Math.PI), .6), wob = Math.max(0, Math.sin(u * Math.PI * k)) * .55;
+      top.push([px - nx * th * .5 * env, py - ny * th * .5 * env]); bot.push([px + nx * th * (.35 + wob) * env, py + ny * th * (.35 + wob) * env]); }
+    const pts = [...top, ...bot.reverse()]; let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; d += ` Q${ax.toFixed(1)} ${ay.toFixed(1)} ${((ax + bx) / 2).toFixed(1)} ${((ay + by) / 2).toFixed(1)}`; } d += 'Z';
+    const hlp = `M${top[4][0].toFixed(1)} ${(top[4][1] + 2).toFixed(1)} Q${top[14][0].toFixed(1)} ${(top[14][1] + 2).toFixed(1)} ${top[24][0].toFixed(1)} ${(top[24][1] + 2).toFixed(1)}`;
+    return `<path d="${d}" fill="#B9CCEB" transform="translate(0 3.5)" opacity=".8"/><path d="${d}" fill="#FFFFFF"/><path d="${hlp}" stroke="#EAF2FF" stroke-width="${th * .18}" fill="none" stroke-linecap="round"/>`; };
   const SNOW = [
-    snow('M366 74 Q378 50 390 74 Q384 80 378 77 Q372 81 366 74Z'),
-    snow('M262 162 Q280 142 316 140 Q328 142 322 150 Q300 156 282 168 Q268 174 262 162Z', drip(282, 167, 8) + drip(300, 158, 5)),
-    snow('M440 150 Q468 144 494 162 Q500 172 490 174 Q470 166 448 164 Q436 160 440 150Z', drip(478, 170, 9)),
-    snow('M178 270 Q200 246 248 242 Q262 244 256 254 Q226 264 204 280 Q184 290 178 270Z', drip(200, 280, 12) + drip(224, 266, 7)),
-    snow('M500 250 Q540 252 580 280 Q588 292 576 292 Q548 280 512 268 Q494 262 500 250Z', drip(560, 288, 10) + drip(536, 278, 6)),
-    snow('M114 418 Q140 396 186 398 Q206 404 196 414 Q160 418 132 440 Q110 446 114 418Z', drip(150, 428, 14) + drip(176, 418, 8)),
-    snow('M560 392 Q610 386 644 414 Q650 428 636 428 Q604 416 572 410 Q552 404 560 392Z', drip(618, 424, 10)),
-    snow('M300 456 Q340 444 384 452 Q392 462 376 464 Q340 462 310 468 Q294 468 300 456Z', drip(344, 464, 12)),
-    snow('M330 318 Q360 306 400 314 Q414 322 400 326 Q370 324 344 330 Q326 330 330 318Z', drip(368, 326, 9)),
+    drift(362, 84, 378, 52, 394, 84, 16, 1),
+    drift(266, 162, 300, 138, 336, 122, 22, 3),
+    drift(428, 148, 462, 158, 498, 172, 22, 3),
+    drift(178, 274, 226, 244, 284, 218, 26, 4),
+    drift(490, 230, 542, 250, 586, 290, 26, 4),
+    drift(110, 432, 128, 392, 202, 360, 28, 4),
+    drift(560, 360, 624, 376, 654, 424, 28, 4)
   ].join('');
   const hl = '<path d="M140 380 Q200 340 268 306" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".75"/><path d="M516 262 l22 8 M600 384 l22 9" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>';
   const trunk = '<path d="M326 460 L438 460 L436 528 L325 528Z" fill="#6B4423" stroke="#2A1A0C" stroke-width="2"/><path d="M345 470 q-6 20 0 50 M372 466 q6 24 0 58 M412 470 q-6 22 2 52" stroke="#4A2E16" stroke-width="2" fill="none" opacity=".7"/><path d="M392 500 l8 -10 l8 10 l-8 10Z" fill="none" stroke="#4A2E16" stroke-width="2" opacity=".7"/>';
