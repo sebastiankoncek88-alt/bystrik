@@ -52,7 +52,7 @@ function advPopup(e, n) {
 /* stromček (SVG 360 × 400) */
 /* stromček podľa kresby (pôvodné súradnice kresby → scéna 360 × 400) */
 const ADV_S = .6, ADV_TX = 180 - 380 * .6, ADV_TY = 374 - 527 * .6;
-const ADV_TREE = 'M378 58 C392 92 404 124 430 148 C452 160 486 158 497 170 C503 180 490 187 474 186 C458 190 444 184 432 182 C456 206 500 236 542 252 C576 265 592 280 584 293 C576 304 554 299 540 301 C520 305 500 299 482 299 C520 330 578 360 624 380 C662 396 664 426 640 434 Q618 452 592 446 Q566 464 538 456 Q510 470 482 461 Q454 472 428 463 Q400 474 372 464 Q344 474 318 463 Q290 472 262 461 Q234 470 208 458 Q182 466 158 452 Q128 456 112 436 C98 414 122 392 160 374 C208 352 248 326 278 300 C258 303 232 306 206 301 C178 296 166 284 178 272 C208 254 288 214 330 182 C312 185 288 187 274 183 C256 177 257 165 270 158 C302 140 344 112 378 58Z';
+const ADV_TREE = 'M380 58 C362 100 346 128 314 146 C290 158 262 158 266 172 C270 184 300 186 330 182 C300 214 246 246 196 264 C168 276 168 296 186 300 C212 305 250 302 278 300 C240 334 186 362 140 384 C106 400 102 430 122 440 Q140 458 166 452 Q192 466 220 458 Q248 470 276 461 Q304 472 332 463 Q356 472 380 466 Q404 472 428 463 Q456 472 484 461 Q512 470 540 458 Q568 466 594 452 Q620 458 638 440 C658 430 654 400 620 384 C574 362 520 334 482 300 C510 302 548 305 574 300 C592 296 592 276 564 264 C514 246 460 214 430 182 C460 186 490 184 494 172 C498 158 470 158 446 146 C414 128 398 100 380 58Z';
 function advOnTree(x, y) { const lx = (x - ADV_TX) / ADV_S, ly = (y - ADV_TY) / ADV_S; try { const el = document.getElementById('advtol'); if (el && el.isPointInFill) return el.isPointInFill(new DOMPoint(lx, ly)); } catch (e) { } if (ly < 70 || ly > 455) return false; const w = 45 + (ly - 60) * .68; return Math.abs(lx - 380) <= w; }
 function advTreeSvg(st, id, mini) {
   const n = st.orn.length; const uid = id || 'm';
@@ -70,20 +70,20 @@ function advTreeSvg(st, id, mini) {
     const hlp = `M${top[4][0].toFixed(1)} ${(top[4][1] + 2).toFixed(1)} Q${top[14][0].toFixed(1)} ${(top[14][1] + 2).toFixed(1)} ${top[24][0].toFixed(1)} ${(top[24][1] + 2).toFixed(1)}`;
     return `<path d="${d}" fill="#B9CCEB" transform="translate(0 3.5)" opacity=".8"/><path d="${d}" fill="#FFFFFF"/><path d="${hlp}" stroke="#EAF2FF" stroke-width="${th * .18}" fill="none" stroke-linecap="round"/>`; };
   const SNOW = [
-    drift(362, 84, 378, 52, 394, 84, 16, 1),
-    drift(266, 162, 300, 138, 336, 122, 22, 3),
-    drift(428, 148, 462, 158, 498, 172, 22, 3),
-    drift(178, 274, 226, 244, 284, 218, 26, 4),
-    drift(490, 230, 542, 250, 586, 290, 26, 4),
-    drift(110, 432, 128, 392, 202, 360, 28, 4),
-    drift(560, 360, 624, 376, 654, 424, 28, 4)
+    drift(364, 84, 380, 52, 396, 84, 16, 1),
+    drift(266, 170, 300, 144, 338, 120, 22, 3),
+    drift(422, 120, 460, 144, 494, 170, 22, 3),
+    drift(178, 282, 226, 252, 286, 212, 26, 4),
+    drift(474, 212, 534, 252, 582, 282, 26, 4),
+    drift(112, 428, 130, 388, 206, 346, 28, 4),
+    drift(554, 346, 630, 388, 648, 428, 28, 4)
   ].join('');
-  const hl = '<path d="M140 380 Q200 340 268 306" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".75"/><path d="M516 262 l22 8 M600 384 l22 9" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>';
-  const trunk = '<path d="M326 460 L438 460 L436 528 L325 528Z" fill="#6B4423" stroke="#2A1A0C" stroke-width="2"/><path d="M345 470 q-6 20 0 50 M372 466 q6 24 0 58 M412 470 q-6 22 2 52" stroke="#4A2E16" stroke-width="2" fill="none" opacity=".7"/><path d="M392 500 l8 -10 l8 10 l-8 10Z" fill="none" stroke="#4A2E16" stroke-width="2" opacity=".7"/>';
+  const hl = '<path d="M150 386 Q206 350 266 312" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".75"/><path d="M494 262 l22 8 M568 384 l22 9" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>';
+  const trunk = '<path d="M326 460 L434 460 L434 528 L326 528Z" fill="#6B4423" stroke="#2A1A0C" stroke-width="2"/><path d="M345 470 q-6 20 0 50 M372 466 q6 24 0 58 M412 470 q-6 22 2 52" stroke="#4A2E16" stroke-width="2" fill="none" opacity=".7"/><path d="M372 500 l8 -10 l8 10 l-8 10Z" fill="none" stroke="#4A2E16" stroke-width="2" opacity=".7"/>';
   /* svetielka a reťaz – orezané na tvar stromu */
   let lights = '';
-  if (n >= 8) lights += '<path d="M300 170 Q380 200 460 172 M220 286 Q380 330 560 284 M150 400 Q380 450 630 398" fill="none" stroke="#FFC233" stroke-width="5" stroke-dasharray="3 10" stroke-linecap="round"/>';
-  if (n >= 3) { const c = ['#FFE27A', '#FF8A9B', '#8FE3FF', '#B9FFB0']; [[300, 460, 168, 8, 18], [214, 560, 286, 11, 26], [160, 620, 398, 14, 30], [258, 520, 230, 9, 16], [190, 590, 340, 12, 22]].forEach(([x1, x2, y0, k, sag], ri) => { for (let i = 0; i <= k; i++) { const tt = i / k, x = x1 + (x2 - x1) * tt, y = y0 + Math.sin(tt * Math.PI) * sag; const col = c[(i + ri) % 4]; lights += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="${col}" opacity=".22" class="advbulb" style="animation-delay:${((i + ri) % 4) * .3}s"/><circle class="advbulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${col}" stroke="rgba(0,0,0,.15)" style="animation-delay:${((i + ri) % 4) * .3}s"/>`; } }); }
+  if (n >= 8) lights += '<path d="M300 174 Q380 204 460 174 M204 290 Q380 332 556 290 M146 404 Q380 452 614 404" fill="none" stroke="#FFC233" stroke-width="5" stroke-dasharray="3 10" stroke-linecap="round"/>';
+  if (n >= 3) { const c = ['#FFE27A', '#FF8A9B', '#8FE3FF', '#B9FFB0']; [[300, 460, 172, 8, 16], [204, 556, 288, 11, 24], [146, 614, 404, 14, 28], [252, 508, 232, 9, 14], [176, 584, 344, 12, 20]].forEach(([x1, x2, y0, k, sag], ri) => { for (let i = 0; i <= k; i++) { const tt = i / k, x = x1 + (x2 - x1) * tt, y = y0 + Math.sin(tt * Math.PI) * sag; const col = c[(i + ri) % 4]; lights += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="${col}" opacity=".22" class="advbulb" style="animation-delay:${((i + ri) % 4) * .3}s"/><circle class="advbulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${col}" stroke="rgba(0,0,0,.15)" style="animation-delay:${((i + ri) % 4) * .3}s"/>`; } }); }
   const star = `<g class="${n >= 24 ? 'advstar on' : 'advstar'}"><path d="M378 6 L390 32 L418 34 L396 52 L404 80 L378 64 L352 80 L360 52 L338 34 L366 32Z" fill="${n >= 24 ? '#FFD24A' : '#fff'}" opacity="${n >= 24 ? 1 : .22}" stroke="${n >= 24 ? '#E0A200' : 'none'}" stroke-width="3"/></g>`;
   const tree = `<g transform="translate(${ADV_TX} ${ADV_TY}) scale(${ADV_S})"><ellipse cx="380" cy="530" rx="200" ry="16" fill="#000" opacity=".16"/>${trunk}<path id="${id ? 'advtol' : ''}" d="${ADV_TREE}" fill="url(#advtg${uid})" stroke="#16391F" stroke-width="2.5" stroke-linejoin="round"/><path d="${ADV_TREE}" fill="url(#advts${uid})"/><g clip-path="url(#advtc${uid})">${needles}${hl}${lights}</g>${SNOW}${star}</g>`;
   const pres = n >= 15 ? '<g class="advpres"><rect x="232" y="352" width="34" height="28" rx="3" fill="#E5484D"/><rect x="246" y="352" width="6" height="28" fill="#FFD24A"/><rect x="230" y="346" width="38" height="8" rx="2" fill="#C8323A"/><rect x="274" y="360" width="26" height="20" rx="3" fill="#4C86F7"/><rect x="284" y="360" width="5" height="20" fill="#fff"/><rect x="96" y="356" width="30" height="24" rx="3" fill="#22A65A"/><rect x="108" y="356" width="6" height="24" fill="#FFD24A"/></g>' : '';
