@@ -51,45 +51,43 @@ function advPopup(e, n) {
 }
 /* stromček (SVG 360 × 400) */
 /* stromček podľa kresby (pôvodné súradnice kresby → scéna 360 × 400) */
-const ADV_S = .6, ADV_TX = 180 - 380 * .6, ADV_TY = 374 - 527 * .6;
-const ADV_TREE = 'M380 58 C362 100 346 128 314 146 C290 158 262 158 266 172 C270 184 300 186 330 182 C300 214 246 246 196 264 C168 276 168 296 186 300 C212 305 250 302 278 300 C240 334 186 362 140 384 C106 400 102 430 122 440 Q140 458 166 452 Q192 466 220 458 Q248 470 276 461 Q304 472 332 463 Q356 472 380 466 Q404 472 428 463 Q456 472 484 461 Q512 470 540 458 Q568 466 594 452 Q620 458 638 440 C658 430 654 400 620 384 C574 362 520 334 482 300 C510 302 548 305 574 300 C592 296 592 276 564 264 C514 246 460 214 430 182 C460 186 490 184 494 172 C498 158 470 158 446 146 C414 128 398 100 380 58Z';
-function advOnTree(x, y) { const lx = (x - ADV_TX) / ADV_S, ly = (y - ADV_TY) / ADV_S; try { const el = document.getElementById('advtol'); if (el && el.isPointInFill) return el.isPointInFill(new DOMPoint(lx, ly)); } catch (e) { } if (ly < 70 || ly > 455) return false; const w = 45 + (ly - 60) * .68; return Math.abs(lx - 380) <= w; }
+/* stromček 3.0: tri súmerné poschodia so zvlneným spodkom, sneh ako poleva (súradnice 0–760 → scéna cez ADV_S) */
+const ADV_S = .6, ADV_TX = 180 - 380 * .6, ADV_TY = 372 - 520 * .6;
+const ADV_TIERS = [[214, 440, 236, 8], [110, 324, 178, 6], [30, 208, 120, 4]];
+function advTierPath(ya, yb, w, n) { const C = 380; let d = `M${C} ${ya} Q${C + w * .42} ${ya + (yb - ya) * .6} ${C + w} ${yb}`; const step = 2 * w / n; for (let k = 0; k < n; k++) { const x1 = C + w - step * k, x2 = x1 - step; d += ` Q${(x1 + x2) / 2} ${yb + 22} ${x2} ${yb}`; } return d + ` Q${C - w * .42} ${ya + (yb - ya) * .6} ${C} ${ya}Z`; }
+const ADV_TREE = ADV_TIERS.map(x => advTierPath(...x)).join(' ');
+function advOnTree(x, y) { const lx = (x - ADV_TX) / ADV_S, ly = (y - ADV_TY) / ADV_S; try { const el = document.getElementById('advtol'); if (el && el.isPointInFill) return el.isPointInFill(new DOMPoint(lx, ly)); } catch (e) { } return ADV_TIERS.some(([ya, yb, w]) => ly > ya && ly < yb + 12 && Math.abs(lx - 380) < w * (ly - ya) / (yb - ya)); }
 function advTreeSvg(st, id, mini) {
-  const n = st.orn.length; const uid = id || 'm';
-  /* ihličie: oblúčiky v rôznych odtieňoch */
-  const NC = ['#2C7A3C', '#3E9A48', '#5CBF5A', '#7DD27A', '#1F5E2E'];
-  const needles = [[378, 118], [355, 152], [402, 160], [330, 205], [372, 208], [420, 200], [300, 245], [342, 248], [388, 245], [432, 240], [468, 248], [262, 300], [300, 305], [340, 300], [382, 302], [424, 298], [462, 302], [500, 298], [244, 352], [284, 356], [326, 350], [370, 356], [414, 352], [456, 356], [498, 350], [540, 356], [214, 408], [256, 412], [300, 406], [344, 412], [388, 406], [432, 412], [476, 406], [520, 412], [562, 406], [598, 412]]
-    .map(([x, y], k) => `<path d="M${x - 11} ${y} q11 12 22 0" stroke="${NC[(k * 7) % 5]}" stroke-width="${k % 3 ? 3 : 3.6}" fill="none" stroke-linecap="round" opacity="${k % 4 ? .85 : 1}"/>`).join('');
-  /* sneh: mäkké záveje po hornej hrane vetiev (hrubšie v strede, zaoblené konce, dole okrúhle „kvapky“) */
-  const drift = (x0, y0, cx, cy, x1, y1, th, k) => { const N = 28, top = [], bot = [];
-    for (let i = 0; i <= N; i++) { const u = i / N, px = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1, py = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy + u * u * y1;
-      let tx = 2 * (1 - u) * (cx - x0) + 2 * u * (x1 - cx), ty = 2 * (1 - u) * (cy - y0) + 2 * u * (y1 - cy); const L = Math.hypot(tx, ty) || 1; tx /= L; ty /= L; let nx = -ty, ny = tx; if (ny < 0) { nx = -nx; ny = -ny; }
-      const env = Math.pow(Math.sin(u * Math.PI), .6), wob = Math.max(0, Math.sin(u * Math.PI * k)) * .55;
-      top.push([px - nx * th * .5 * env, py - ny * th * .5 * env]); bot.push([px + nx * th * (.35 + wob) * env, py + ny * th * (.35 + wob) * env]); }
-    const pts = [...top, ...bot.reverse()]; let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`; for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; d += ` Q${ax.toFixed(1)} ${ay.toFixed(1)} ${((ax + bx) / 2).toFixed(1)} ${((ay + by) / 2).toFixed(1)}`; } d += 'Z';
-    const hlp = `M${top[4][0].toFixed(1)} ${(top[4][1] + 2).toFixed(1)} Q${top[14][0].toFixed(1)} ${(top[14][1] + 2).toFixed(1)} ${top[24][0].toFixed(1)} ${(top[24][1] + 2).toFixed(1)}`;
-    return `<path d="${d}" fill="#B9CCEB" transform="translate(0 3.5)" opacity=".8"/><path d="${d}" fill="#FFFFFF"/><path d="${hlp}" stroke="#EAF2FF" stroke-width="${th * .18}" fill="none" stroke-linecap="round"/>`; };
-  const SNOW = [
-    drift(364, 84, 380, 52, 396, 84, 16, 1),
-    drift(266, 170, 300, 144, 338, 120, 22, 3),
-    drift(422, 120, 460, 144, 494, 170, 22, 3),
-    drift(178, 282, 226, 252, 286, 212, 26, 4),
-    drift(474, 212, 534, 252, 582, 282, 26, 4),
-    drift(112, 428, 130, 388, 206, 346, 28, 4),
-    drift(554, 346, 630, 388, 648, 428, 28, 4)
-  ].join('');
-  const hl = '<path d="M150 386 Q206 350 266 312" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".75"/><path d="M494 262 l22 8 M568 384 l22 9" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>';
-  const trunk = '<path d="M326 460 L434 460 L434 528 L326 528Z" fill="#6B4423" stroke="#2A1A0C" stroke-width="2"/><path d="M345 470 q-6 20 0 50 M372 466 q6 24 0 58 M412 470 q-6 22 2 52" stroke="#4A2E16" stroke-width="2" fill="none" opacity=".7"/><path d="M372 500 l8 -10 l8 10 l-8 10Z" fill="none" stroke="#4A2E16" stroke-width="2" opacity=".7"/>';
-  /* svetielka a reťaz – orezané na tvar stromu */
+  const n = st.orn.length; const uid = id || 'm'; const C = 380;
+  const NC = ['#1E6B35', '#2E8A45', '#56B860', '#7ACB72'];
+  let body = '';
+  ADV_TIERS.forEach(([ya, yb, w, sc], ti) => {
+    const d = advTierPath(ya, yb, w, sc);
+    /* tieň pod poschodím na nižšom poschodí */
+    if (ti > 0) body += `<path d="${d}" fill="#0B4A22" opacity=".35" transform="translate(0 12)"/>`;
+    body += `<path d="${d}" fill="url(#advtg${uid})" stroke="#13452A" stroke-width="3" stroke-linejoin="round"/>`;
+    body += `<path d="${d}" fill="url(#advts${uid})"/>`;
+    /* ihličie: oblúčiky v radoch */
+    const rows = ti === 2 ? 2 : 3; for (let r = 0; r < rows; r++) { const yy = ya + (yb - ya) * (.45 + r * .18); const half = w * (yy - ya) / (yb - ya) - 24; for (let x = C - half; x <= C + half; x += 44) body += `<path d="M${(x + (r % 2) * 22 - 10).toFixed(0)} ${yy.toFixed(0)} q10 10 20 0" stroke="${NC[(Math.round(x) + r) % 4]}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".9"/>`; }
+    /* svetlý okraj vľavo */
+    body += `<path d="M${C - 6} ${ya + 14} Q${C - w * .44} ${ya + (yb - ya) * .6} ${C - w + 18} ${yb - 6}" stroke="#7FD88A" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/>`;
+    /* sneh ako poleva po zvlnenom spodku + okrúhle kvapky */
+    const step = 2 * w / sc; let ice = `M${C + w - 4} ${yb - 9}`; for (let k = 0; k < sc; k++) { const x1 = C + w - 4 - step * k, x2 = x1 - step + (k === sc - 1 ? 8 : 0); ice += ` Q${(x1 + x2) / 2} ${yb + 12} ${x2} ${yb - 9}`; }
+    body += `<path d="${ice}" stroke="#BFD2F0" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 4)"/><path d="${ice}" stroke="#FFFFFF" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    for (let k = 0; k < sc; k++) { if ((k + ti) % 2) continue; const x = C + w - step * (k + .5); body += `<rect x="${(x - 5).toFixed(0)}" y="${yb + 2}" width="10" height="${12 + (k % 3) * 5}" rx="5" fill="#FFFFFF"/>`; }
+  });
+  /* snehová čiapka na vrchole */
+  body += `<path d="M${C - 30} ${82} Q${C - 14} ${50} ${C} ${34} Q${C + 14} ${50} ${C + 30} ${82} Q${C + 18} ${74} ${C + 10} ${86} Q${C} ${76} ${C - 10} ${88} Q${C - 18} ${74} ${C - 30} ${82}Z" fill="#FFFFFF" stroke="#BFD2F0" stroke-width="2"/>`;
   let lights = '';
-  if (n >= 8) lights += '<path d="M300 174 Q380 204 460 174 M204 290 Q380 332 556 290 M146 404 Q380 452 614 404" fill="none" stroke="#FFC233" stroke-width="5" stroke-dasharray="3 10" stroke-linecap="round"/>';
-  if (n >= 3) { const c = ['#FFE27A', '#FF8A9B', '#8FE3FF', '#B9FFB0']; [[300, 460, 172, 8, 16], [204, 556, 288, 11, 24], [146, 614, 404, 14, 28], [252, 508, 232, 9, 14], [176, 584, 344, 12, 20]].forEach(([x1, x2, y0, k, sag], ri) => { for (let i = 0; i <= k; i++) { const tt = i / k, x = x1 + (x2 - x1) * tt, y = y0 + Math.sin(tt * Math.PI) * sag; const col = c[(i + ri) % 4]; lights += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="${col}" opacity=".22" class="advbulb" style="animation-delay:${((i + ri) % 4) * .3}s"/><circle class="advbulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${col}" stroke="rgba(0,0,0,.15)" style="animation-delay:${((i + ri) % 4) * .3}s"/>`; } }); }
-  const star = `<g class="${n >= 24 ? 'advstar on' : 'advstar'}"><path d="M378 6 L390 32 L418 34 L396 52 L404 80 L378 64 L352 80 L360 52 L338 34 L366 32Z" fill="${n >= 24 ? '#FFD24A' : '#fff'}" opacity="${n >= 24 ? 1 : .22}" stroke="${n >= 24 ? '#E0A200' : 'none'}" stroke-width="3"/></g>`;
-  const tree = `<g transform="translate(${ADV_TX} ${ADV_TY}) scale(${ADV_S})"><ellipse cx="380" cy="530" rx="200" ry="16" fill="#000" opacity=".16"/>${trunk}<path id="${id ? 'advtol' : ''}" d="${ADV_TREE}" fill="url(#advtg${uid})" stroke="#16391F" stroke-width="2.5" stroke-linejoin="round"/><path d="${ADV_TREE}" fill="url(#advts${uid})"/><g clip-path="url(#advtc${uid})">${needles}${hl}${lights}</g>${SNOW}${star}</g>`;
+  if (n >= 8) lights += ADV_TIERS.map(([ya, yb, w]) => { const y = yb - (yb - ya) * .32, hw = w * .64; return `<path d="M${C - hw} ${y - 8} Q${C} ${y + 24} ${C + hw} ${y - 8}" fill="none" stroke="#FFC233" stroke-width="5" stroke-dasharray="3 10" stroke-linecap="round"/>`; }).join('');
+  if (n >= 3) { const c = ['#FFE27A', '#FF8A9B', '#8FE3FF', '#B9FFB0']; ADV_TIERS.forEach(([ya, yb, w], ri) => { [.55, .8].forEach((fr, si) => { const y0 = ya + (yb - ya) * fr, hw = w * fr * .82, k = Math.round(hw / 26); for (let i = 0; i <= k; i++) { const tt = i / k, x = C - hw + 2 * hw * tt, y = y0 + Math.sin(tt * Math.PI) * 14; const col = c[(i + ri + si) % 4]; lights += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="${col}" opacity=".22" class="advbulb" style="animation-delay:${((i + ri) % 4) * .3}s"/><circle class="advbulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="${col}" stroke="rgba(0,0,0,.15)" style="animation-delay:${((i + ri) % 4) * .3}s"/>`; } }); }); }
+  const trunk = '<path d="M342 436 L418 436 L414 512 L346 512Z" fill="#7A4A26" stroke="#3A220E" stroke-width="3"/><path d="M362 446 q-4 30 0 60 M396 446 q4 30 0 60" stroke="#5A3418" stroke-width="2.5" fill="none" opacity=".7"/>';
+  const star = `<g class="${n >= 24 ? 'advstar on' : 'advstar'}"><path d="M380 -14 L392 12 L420 14 L398 32 L406 60 L380 44 L354 60 L362 32 L340 14 L368 12Z" fill="${n >= 24 ? '#FFD24A' : '#fff'}" opacity="${n >= 24 ? 1 : .25}" stroke="${n >= 24 ? '#E0A200' : 'none'}" stroke-width="3"/></g>`;
+  const tree = `<g transform="translate(${ADV_TX} ${ADV_TY}) scale(${ADV_S})"><ellipse cx="380" cy="516" rx="210" ry="16" fill="#000" opacity=".16"/>${trunk}<path id="${id ? 'advtol' : ''}" d="${ADV_TREE}" fill="none"/>${body}<g clip-path="url(#advtc${uid})">${lights}</g>${star}</g>`;
   const pres = n >= 15 ? '<g class="advpres"><rect x="232" y="352" width="34" height="28" rx="3" fill="#E5484D"/><rect x="246" y="352" width="6" height="28" fill="#FFD24A"/><rect x="230" y="346" width="38" height="8" rx="2" fill="#C8323A"/><rect x="274" y="360" width="26" height="20" rx="3" fill="#4C86F7"/><rect x="284" y="360" width="5" height="20" fill="#fff"/><rect x="96" y="356" width="30" height="24" rx="3" fill="#22A65A"/><rect x="108" y="356" width="6" height="24" fill="#FFD24A"/></g>' : '';
   const orn = st.orn.map((o, ix) => `<g class="advorn ${ix === ADVNEW ? 'new' : ''}" style="animation-delay:${(ix % 5) * .3}s"><line x1="${o.x}" y1="${o.y - 16}" x2="${o.x}" y2="${o.y - 7}" stroke="#FFE27A" stroke-width="1.5"/><text x="${o.x}" y="${o.y + 9}" font-size="22" text-anchor="middle">${o.e}</text></g>`).join('');
   const bg = mini ? '' : `${Array.from({ length: 26 }, (_, i) => `<circle class="advtw" cx="${(i * 71) % 360}" cy="${8 + (i * 43) % 230}" r="${i % 3 ? 1.1 : 1.8}" fill="#fff" style="animation-delay:${(i % 6) * .5}s"/>`).join('')}<g class="advshoot"><path d="M0 0 L-46 -14" stroke="url(#advsh)" stroke-width="2.4" stroke-linecap="round"/><circle r="2.4" fill="#fff"/></g><circle class="advmoon" cx="300" cy="62" r="34" fill="#FFF3C4" opacity=".12"/><circle cx="300" cy="62" r="18" fill="#FFF3C4"/><g fill="#163E5C" opacity=".8"><path d="M10 312 l20 -60 l20 60z"/><path d="M42 306 l15 -44 l15 44z"/><path d="M296 306 l17 -50 l17 50z"/><path d="M326 310 l14 -40 l14 40z"/></g><path d="M0 310 Q90 284 180 304 T360 298 L360 400 L0 400Z" fill="#DCE6FF"/><path d="M0 346 Q120 324 220 342 T360 336 L360 400 L0 400Z" fill="#fff"/>`;
-  return `<svg ${id ? `id="${id}"` : ''} class="advsvg" viewBox="0 0 360 400" role="img" aria-label="Vianočný stromček, ${n} ozdôb"><defs><linearGradient id="advsh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="advtg${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2FA65A"/><stop offset="1" stop-color="#1E8A45"/></linearGradient><linearGradient id="advts${uid}" x1="0" y1="0" x2="1" y2="0"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient><clipPath id="advtc${uid}"><path d="${ADV_TREE}"/></clipPath></defs>${bg}${mini ? '<ellipse cx="180" cy="388" rx="150" ry="14" fill="#fff" opacity=".9"/>' : ''}${tree}${pres}${orn}</svg>`;
+  return `<svg ${id ? `id="${id}"` : ''} class="advsvg" viewBox="0 0 360 400" role="img" aria-label="Vianočný stromček, ${n} ozdôb"><defs><linearGradient id="advsh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="advtg${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3DBA66"/><stop offset="1" stop-color="#1F8A47"/></linearGradient><linearGradient id="advts${uid}" x1="0" y1="0" x2="1" y2="0"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient><clipPath id="advtc${uid}"><path d="${ADV_TREE}"/></clipPath></defs>${bg}${mini ? '<ellipse cx="180" cy="388" rx="150" ry="14" fill="#fff" opacity=".9"/>' : ''}${tree}${pres}${orn}</svg>`;
 }
 const advNext = n => [[3, 'Svetielka'], [8, 'Zlatá reťaz'], [15, 'Darčeky'], [24, 'Zlatá hviezda']].find(x => n < x[0]);
 function advCard(p) {
