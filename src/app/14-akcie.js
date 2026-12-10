@@ -236,6 +236,7 @@ const ACT = {
   'cset': d => { CSET = +d.i < 0 ? null : +d.i; sfx('tap'); render(null); scrollTo({ top: 0 }); },
   'aig-start': () => { CHG = { on: 1 }; sfx('pop'); if (UI.view === 'chat') ACT['parent-open'](); else chgStep(); },
   'aig-x': () => chgEnd(),
+  'ps-go': d => { PSET = +d.i; PSHL = d.l; sfx('tap'); render(null); scrollTo({ top: 0 }); psHighlight(); },
   'pset': d => { PSET = +d.i < 0 ? null : +d.i; sfx('tap'); render(null); scrollTo({ top: 0 }); },
   'ptab': d => { PSET = null; PTAB = d.t; sfx('tap'); render(null); scrollTo({ top: 0 }); const td = $('.pacc.todo'); if (td) setTimeout(() => td.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150); },
   'set-bg': d => { DATA.settings.bgc = d.c; const c = PAGE_BG.find(x => x[0] === d.c); if (c && c[4]) { DATA.settings.theme = c[4]; applyTheme(); } save(); applyPageBg(); sfx('pop'); render(null); if (c && c[4]) toast(c[4] === 'dark' ? 'Čierne pozadie zapína tmavý režim 🌙' : 'Toto pozadie zapína svetlý režim ☀️'); },
