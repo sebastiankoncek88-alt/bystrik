@@ -1265,7 +1265,7 @@ function streakHTML(p) {
 }
 function badgesHTML(p) {
   const tot = ACH.reduce((s, a) => s + achTier(p, a), 0);
-  return `<section class="bdhead"><b>${tot} / ${ACH.length * 3}</b><small>medailí · za každú dostaneš slniečka (🥉 ${ACH_COINS[0]}, 🥈 ${ACH_COINS[1]}, 🥇 ${ACH_COINS[2]})</small></section><div class="bdgrid">${ACH.map(a => { const tr = achTier(p, a); const v = a.m(p) || 0; const next = a.t[tr]; const prev = tr ? a.t[tr - 1] : 0; const pct = next ? Math.min(100, (v - prev) / (next - prev) * 100) : 100; return `<div class="bd t${tr}" style="--pct:${pct}"><span class="bdring"><span class="bdi">${a.i}</span></span><b>${a.n}</b><small>${next ? `${v} / ${next}` : 'Všetko splnené!'}</small><span class="bdmed">${MEDAL.map((m, k) => `<i class="${k < tr ? 'on' : ''}">${m}</i>`).join('')}</span></div>`; }).join('')}</div>`;
+  return `<section class="bdhead"><b>${tot} / ${ACH.length * 3}</b><small>medailí · za každú dostaneš slniečka (🥉 ${ACH_COINS[0]}, 🥈 ${ACH_COINS[1]}, 🥇 ${ACH_COINS[2]})</small></section><div class="bdgrid">${ACH.map(a => { const tr = achTier(p, a); const v = a.m(p) || 0; const next = a.t[tr]; const prev = tr ? a.t[tr - 1] : 0; const pct = next ? Math.min(100, (v - prev) / (next - prev) * 100) : 100; return `<div class="bd t${tr}${typeof STKNEW !== 'undefined' && a.id === STKNEW ? ' stknew' : ''}" style="--pct:${pct}"><span class="bdring"><span class="bdi">${a.i}</span></span><b>${a.n}</b><small>${next ? `${v} / ${next}` : 'Všetko splnené!'}</small><span class="bdmed">${MEDAL.map((m, k) => `<i class="${k < tr ? 'on' : ''}">${m}</i>`).join('')}</span></div>`; }).join('')}</div>`;
 }
 VIEWS.rewards = () => {
   const p = P(); let body;
