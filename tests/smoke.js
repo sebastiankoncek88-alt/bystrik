@@ -8,7 +8,7 @@ const path = require('path');
   await page.route(/supabase|googleapis|gstatic/, r => r.abort()); const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.goto('file://' + path.resolve(__dirname, '../web/index.html')); await page.waitForTimeout(800);
   await page.evaluate(() => { const p = newProfile('Test', 'c', 2, defaultAvatar('c')); p.room = defaultRoom('c'); p.tourDone = true; p.coins = 300; DATA.profiles.push(p); DATA.current = p.id; DATA.pguideSeen = 1; save(); });
-  for (const v of ['home', 'learn', 'games', 'wardrobe', 'shop', 'me', 'board', 'settings', 'room', 'rewards', 'friends', 'chat', 'reads', 'garden', 'sky', 'post', 'letter']) { await page.evaluate(v => go(v), v); await page.waitForTimeout(350); }
+  for (const v of ['home', 'learn', 'games', 'wardrobe', 'shop', 'me', 'board', 'settings', 'room', 'rewards', 'friends', 'chat', 'reads', 'garden', 'sky', 'post', 'letter', 'book']) { await page.evaluate(v => go(v), v); await page.waitForTimeout(350); }
   for (const s of ['mat', 'sjl', 'prv']) for (const g of [1, 2, 3, 4]) { await page.evaluate(([s, g]) => { try { closeSheet(); } catch (e) { } go('subject', { s, g }); }, [s, g]); await page.waitForTimeout(200); }
   await page.evaluate(() => { startDetect(); }); await page.waitForTimeout(400);
   await page.evaluate(() => { startCook(); }); await page.waitForTimeout(400);

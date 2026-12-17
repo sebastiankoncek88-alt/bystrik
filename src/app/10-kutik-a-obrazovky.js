@@ -895,7 +895,7 @@ VIEWS.result = r => {
   return `<main class="view nonav nopad rs2"><section class="rs2hero${good ? '' : ' soft'}"><i class="rs2c1" aria-hidden="true"></i><i class="rs2c2" aria-hidden="true"></i>${conf}<button class="iconbtn press rs2x" data-a="res-back" aria-label="Zavrieť">✕</button>${top}<div class="rs2bear ${good ? 'cheer' : 'comfort'}">${bearSvg(good ? 'cheer' : 'comfort')}</div><span class="rs2bub">${bsay}</span></section>
   <div class="rs2body"><div class="rs2head"><h1>${ttl}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${tiles}
   <div class="rs2lv"><div class="rs2lvt"><span>Úroveň <span id="lvn">${b.L}</span></span><span id="lvt">${b.cur} / ${b.need}</span></div><div class="xpbar rs2bar"><i id="xpb" style="width:${b.pct}%"></i></div></div>
-  ${gcard}${btns}${evalHTML(r)}</div></main>`;
+  ${gcard}${bookResCard(r)}${btns}${evalHTML(r)}</div></main>`;
 };
 AFTER.result = () => {
   const r = UI.params; if (r.kind === 'test' && r.stars >= 2) { const p = P(); if (p.keyTest !== today()) { p.keyTest = today(); p.coins = (p.coins || 0) + 20; save(); setTimeout(() => { hint('Za test dostávaš 20 slniečok! ☀️'); sfx('coin'); }, 1600); } } const a = levelInfo(r.after), b = levelInfo(r.before);
