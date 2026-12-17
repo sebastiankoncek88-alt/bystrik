@@ -3491,6 +3491,54 @@ html.lite .pohome,html.lite .poflag,html.lite .poletter,html.lite .lgift span{an
 .dtscene.won .dtbush{animation:dtbush .8s ease-out both}@keyframes dtbush{to{transform:translateX(-12px)}}
 html.lite .dto{animation:none}
 @media (prefers-reduced-motion:reduce){.dto,.dthoney{animation:none}}
+
+/* ===== Bystríkova kuchyňa ===== */
+.ckentry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin-top:10px;background:#FFF3DC!important}
+.ckentry .cke{font-size:2rem;line-height:1}.ckentry .cke img.emo{width:2.4rem;height:2.4rem}.ckentry .grow{flex:1;display:flex;flex-direction:column}.ckentry b{font-family:var(--f-display);font-size:1.1rem}.ckentry small{color:var(--muted);font-weight:700}
+.ckgo{padding:10px 14px;border-radius:16px;background:var(--accent);color:#fff;font-family:var(--f-display);font-weight:800}
+.ckview{display:flex;flex-direction:column;gap:12px}
+.ckhead{flex:1;display:flex;flex-direction:column;gap:4px}.ckhead b{font-family:var(--f-display);font-size:1.15rem}.ckhead img.emo{width:1.3em;height:1.3em;vertical-align:-4px}
+.ckdots{display:flex;gap:4px}.ckdots i{width:22px;height:8px;border-radius:4px;background:#EADFD3}.ckdots i.ok{background:#3E9A5A}.ckdots i.cur{background:#E8562A}
+.ckask{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:22px;background:var(--paper);box-shadow:var(--sh-card,0 4px 0 rgba(42,35,64,.07))}
+.ckask>div{flex:1;min-width:0}.ckask small{color:var(--muted);font-weight:800}.ckask b{display:block;font-family:var(--f-display);font-size:1.12rem;line-height:1.25}
+.ckbear{width:58px;height:58px;flex:none}.ckbear svg{width:100%;height:100%}
+.ckstage{padding:16px;border-radius:24px;background:#F6E9D6;border-bottom:10px solid #C9955E;display:flex;flex-direction:column;gap:14px;min-height:300px;justify-content:center}
+.ckbench{display:flex;align-items:flex-end;justify-content:space-around;gap:10px}.ckbench.one{justify-content:center}
+.ckjar{width:96px;height:112px;border-radius:22px 22px 18px 18px;border:3px solid #3B2A33;background:#DCEEFC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:var(--f-display);font-weight:800;color:#2A2340;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+.ckjar span{font-size:2.6rem;line-height:1}.ckjar img.emo{width:3rem;height:3rem}
+.ckbowl{position:relative;width:170px}.ckbowlsvg{width:100%;display:block;position:relative;z-index:1}
+.ckpile{position:absolute;left:14px;right:14px;bottom:30px;display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:0;font-size:1.6rem;line-height:1;z-index:0}.ckpile img.emo{width:1.9rem;height:1.9rem;margin:-4px}
+.ckpile.drop img:last-child{animation:ckdrop .45s cubic-bezier(.3,1.5,.5,1)}@keyframes ckdrop{from{transform:translateY(-70px) rotate(-30deg);opacity:0}}
+.ckrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ckrow.one{grid-template-columns:1fr}
+.ckopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ckopt{min-height:70px;border-radius:20px;border:3px solid transparent;background:var(--paper);box-shadow:0 4px 0 var(--drop);font-family:var(--f-display);font-weight:800;font-size:1.6rem;color:var(--ink)}
+.ckscale{display:flex;flex-direction:column;align-items:center;position:relative}.ckscale svg{width:200px}
+#ckneedle{transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.ckpan{position:absolute;top:30px;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:2px;min-height:40px}
+.ckw{min-width:56px;height:calc(var(--h) + 30px);border:3px solid #3B2A33;border-radius:10px 10px 6px 6px;background:#8A97AB;color:#fff;font-family:var(--f-display);font-weight:800;font-size:.95rem;padding:0 6px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.ckpan .ckw{min-width:44px;height:var(--h);font-size:.7rem;padding:0 3px;animation:ckdrop .35s}
+.ckws{display:flex;justify-content:center;gap:8px;align-items:flex-end}
+.cksum{font-family:var(--f-display);font-size:1.2rem;padding:4px 12px;border-radius:12px;background:#fff}.cksum.ok{background:#E3F3DA;color:#1E5A30}.cksum.over{background:#FDE3E7;color:#B71C1C}
+.ckcuts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ckcut{aspect-ratio:1;border-radius:20px;border:3px solid transparent;background:#fff;box-shadow:0 4px 0 var(--drop);display:flex;align-items:center;justify-content:center}
+.ckord{display:flex;flex-direction:column;gap:8px}
+.ckstep{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 12px;border-radius:18px;border:3px solid transparent;background:#fff;box-shadow:0 3px 0 var(--drop);font-family:var(--f-display);font-weight:700;font-size:1.05rem;color:var(--ink);text-align:left}
+.ckstep em{width:30px;height:30px;border-radius:15px;border:2px dashed #D9CFC3;font-style:normal;display:flex;align-items:center;justify-content:center;flex:none}
+.ckstep.on{background:#E3F3DA;border-color:#3E9A5A}.ckstep.on em{background:#3E9A5A;border:0;color:#fff}
+.ckstep span{font-size:1.5rem}.ckstep img.emo{width:1.7rem;height:1.7rem}
+.ckbad{animation:dtmiss .45s;border-color:#C62828!important}
+.ckfin{display:flex;flex-direction:column;align-items:center;gap:12px;position:relative}
+.ckpanb,.ckovenb,.ckmix{border:0;background:none;padding:0;width:100%;max-width:300px;position:relative}
+.ckpanb svg,.ckovenb svg{width:100%}
+.ckcake{fill:#F7E3B0;animation:ckbake 6s linear forwards}.ckfin.done .ckcake{animation-play-state:paused}
+@keyframes ckbake{0%{fill:#F7E3B0}35%{fill:#F2C873}55%{fill:#E0A33E}80%{fill:#A8642A}100%{fill:#5A3417}}
+.ckglow{fill:#FF9C4A;opacity:.25;animation:ckglow 1.2s ease-in-out infinite}@keyframes ckglow{50%{opacity:.5}}
+.ckfin.pan.done .ckpanb svg .ckcake{animation:ckflip .7s ease-out;transform-box:fill-box;transform-origin:center}@keyframes ckflip{40%{transform:translateY(-60px) scaleY(.2)}}
+.ckmix .ckpile{bottom:auto;top:-10px}.ckmix.stir svg{animation:ckstir .4s}@keyframes ckstir{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.ckprog{width:70%;height:12px;border-radius:6px;background:#fff;overflow:hidden}.ckprog i{display:block;height:100%;background:#3E9A5A;transition:width .3s}
+.ckserve{font-size:4rem;line-height:1;animation:popUp .6s cubic-bezier(.3,1.6,.5,1)}.ckserve img.emo{width:4.4rem;height:4.4rem}
+html.lite .ckglow{animation:none}
+@media (prefers-reduced-motion:reduce){.ckglow,.ckpile.drop img:last-child,.ckmix.stir svg{animation:none}}
 </style>
 <svg width="0" height="0" style="position:absolute\" aria-hidden="true"><defs><radialGradient id="bfur" cx="34%" cy="24%" r="92%"><stop offset="0" stop-color="#E9B67C"/><stop offset=".38" stop-color="#C98949"/><stop offset=".78" stop-color="#975924"/><stop offset="1" stop-color="#673513"/></radialGradient><radialGradient id="bfur2" cx="36%" cy="26%" r="88%"><stop offset="0" stop-color="#E0A465"/><stop offset=".6" stop-color="#A86A33"/><stop offset="1" stop-color="#6A3A18"/></radialGradient><linearGradient id="b3shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#3A1E08" stop-opacity="0"/><stop offset="1" stop-color="#3A1E08" stop-opacity=".38"/></linearGradient><radialGradient id="b3gloss" cx="33%" cy="17%" r="30%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="b3rim" cx="50%" cy="45%" r="55%"><stop offset=".82" stop-color="#FFD9A8" stop-opacity="0"/><stop offset="1" stop-color="#FFD9A8" stop-opacity=".28"/></radialGradient><radialGradient id="bbelly" cx="50%" cy="28%" r="80%"><stop offset="0" stop-color="#FFF2DC"/><stop offset="1" stop-color="#D9AE80"/></radialGradient><radialGradient id="beye" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#6B4028"/><stop offset=".55" stop-color="#2E1A14"/><stop offset="1" stop-color="#1A0E0A"/></radialGradient><radialGradient id="bear" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#F7D6B4"/><stop offset="1" stop-color="#E3AE86"/></radialGradient><radialGradient id="bsnout" cx="42%" cy="30%" r="78%"><stop offset="0" stop-color="#FFF6E6"/><stop offset=".6" stop-color="#F1D4AB"/><stop offset="1" stop-color="#D2A878"/></radialGradient><radialGradient id="bcheek" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FF7F9A" stop-opacity=".8"/><stop offset="1" stop-color="#FF7F9A" stop-opacity="0"/></radialGradient><linearGradient id="bbow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FD3A5"/><stop offset="1" stop-color="#1F9D78"/></linearGradient><radialGradient id="cg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFF4B0"/><stop offset=".45" stop-color="#FFD23F"/><stop offset="1" stop-color="#E09A00"/></radialGradient><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE77A"/><stop offset="1" stop-color="#C77F00"/></linearGradient></defs><symbol id="coin" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="url(#cg2)"/><circle cx="20" cy="20" r="15.5" fill="url(#cg)" stroke="#B87400" stroke-width="1.2"/><g stroke="#C98200" stroke-width="2" stroke-linecap="round"><path d="M20 7.5v3.5M20 29v3.5M7.5 20h3.5M29 20h3.5M11.2 11.2l2.4 2.4M26.4 26.4l2.4 2.4M28.8 11.2l-2.4 2.4M13.6 26.4l-2.4 2.4"/></g><circle cx="20" cy="20" r="5.5" fill="#FFB800" stroke="#C98200" stroke-width="1.5"/><path d="M12 12.5a11 11 0 0 1 9-4.5" stroke="#FFFBE0" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/></symbol></svg>
 <div class="blobs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
