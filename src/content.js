@@ -75,8 +75,8 @@ const MATH = [
   /* 3. ročník */
   { id: 'm3-nasobilka', g: 3, name: 'Malá násobilka', icon: '✖️', gen() { const a = R(1, 10), b = R(1, 10); return { q: `${a} · ${b} = ?`, a: a * b }; } },
   { id: 'm3-delenie', g: 3, name: 'Delenie', icon: '➗', gen() { const a = R(1, 10), b = R(1, 10); return { q: `${a * b} : ${a} = ?`, a: b, ex: `${a} · ${b} = ${a * b}` }; } },
-  { id: 'm3-do1000', g: 3, name: 'Počítame do 1 000', icon: '🏔️', gen: () => addSub(1000, { min: 100 }) },
-  { id: 'm3-rad', g: 4, name: 'Čísla do 10 000', icon: '🏗️', gen() { const n = R(1000, 9999), d = String(n).split('').map(Number); if (Math.random() < .5) { const p = R(0, 3); return { q: `Aká číslica je na mieste ${DIGIT_PLACES[p]} v čísle ${fmt(n)}?`, a: d[3 - p], w: shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(x => x !== d[3 - p])).slice(0, 3), ex: `${fmt(n)} = ${d[0]} T, ${d[1]} S, ${d[2]} D, ${d[3]} J` }; } return { q: 'Ktoré číslo to je?', html: `<div class="bigeq small">${d[0]} T + ${d[1]} S + ${d[2]} D + ${d[3]} J</div><div class="hint">T – tisícky, S – stovky, D – desiatky, J – jednotky</div>`, a: n, speak: `${d[0]} tisícky, ${d[1]} stovky, ${d[2]} desiatky a ${d[3]} jednotky. Ktoré číslo to je?` }; } },
+  { id: 'm3-do1000', g: 3, name: 'Počítame do 1 000', icon: '🏔️', gen: () => addSub(1000, { min: 100 }) },
+  { id: 'm3-rad', g: 4, name: 'Čísla do 10 000', icon: '🏗️', gen() { const n = R(1000, 9999), d = String(n).split('').map(Number); if (Math.random() < .5) { const p = R(0, 3); return { q: `Aká číslica je na mieste ${DIGIT_PLACES[p]} v čísle ${fmt(n)}?`, a: d[3 - p], w: shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(x => x !== d[3 - p])).slice(0, 3), ex: `${fmt(n)} = ${d[0]} T, ${d[1]} S, ${d[2]} D, ${d[3]} J` }; } return { q: 'Ktoré číslo to je?', html: `<div class="bigeq small">${d[0]} T + ${d[1]} S + ${d[2]} D + ${d[3]} J</div><div class="hint">T – tisícky, S – stovky, D – desiatky, J – jednotky</div>`, a: n, speak: `${d[0]} tisícky, ${d[1]} stovky, ${d[2]} desiatky a ${d[3]} jednotky. Ktoré číslo to je?` }; } },
   { id: 'm3-zaokr', g: 3, name: 'Zaokrúhľovanie', icon: '🎯', gen() { const n = R(101, 999); const ten = Math.random() < .6; const k = ten ? 10 : 100; const a = Math.round(n / k) * k; const w = new Set([a + k, a - k, Math.floor(n / k) * k === a ? Math.ceil(n / k) * k : Math.floor(n / k) * k].filter(x => x !== a && x > 0)); return { q: `Zaokrúhli číslo ${n} na ${ten ? 'desiatky' : 'stovky'}.`, a, w: [...w].slice(0, 3), ex: `Pozri sa na číslicu ${ten ? 'jednotiek' : 'desiatok'}: 0–4 zaokrúhľujeme nadol, 5–9 nahor.` }; } },
   { id: 'm3-dlzka', g: 3, name: 'Jednotky dĺžky', icon: '📏', gen() { const [b, s, f] = pick([['m', 'cm', 100], ['dm', 'cm', 10], ['cm', 'mm', 10], ['km', 'm', 1000], ['m', 'dm', 10]]); const k = R(1, 9); return Math.random() < .65 ? { q: `${k} ${b} = ? ${s}`, a: k * f, ex: `1 ${b} = ${fmt(f)} ${s}` } : { q: `${fmt(k * f)} ${s} = ? ${b}`, a: k, ex: `1 ${b} = ${fmt(f)} ${s}` }; } },
   { id: 'm3-slovne', g: 3, name: 'Slovné úlohy', icon: '📖', gen: () => wordProblem(3) },
@@ -159,7 +159,7 @@ const TOPIC = Object.fromEntries(ALL_TOPICS.map(t => [t.id, t]));
 
 /* ===== Tvorba otázok ===== */
 function numOptions(a) {
-  const c = new Set(); const d = [1, 2, 10, 3, -1, -2, -10, 5, 4, -3, 20, 100];
+  const c = new Set(); const A = Math.abs(a); const d = [1, 2, 3, -1, -2, -3, 5, 4].concat(A >= 8 ? [10, -10] : [], A >= 20 ? [20] : [], A >= 100 ? [100, -100] : []); /* vzdialenosť možností podľa veľkosti čísla (pri 6 nie 106) */
   for (const x of shuffle(d)) { const v = a + x; if (v >= 0 && v !== a) c.add(v); if (c.size >= 3) break; }
   return [...c];
 }

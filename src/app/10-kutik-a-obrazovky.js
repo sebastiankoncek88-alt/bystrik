@@ -1242,7 +1242,7 @@ function journeyHTML(p) {
   const got = lv.filter(([l]) => l <= L).length; let from = 2; const XS = [22, 50, 78, 50];
   const zones = ZONES.map((z, zi) => {
     const nodes = lv.filter(([l]) => l >= from && l <= z.to); const zFrom = from; from = z.to + 1; if (!nodes.length) return '';
-    const H = 118, pts = nodes.map((n, i) => [XS[(i + zi) % 4], 70 + i * H]); const h = 70 + nodes.length * H;
+    const H = 118, pts = nodes.map((n, i) => [XS[(i + zi) % 4], 100 + i * H]); const h = 100 + nodes.length * H;
     const path = pts.map((q, i) => i ? `C${pts[i - 1][0]} ${pts[i - 1][1] + H / 2} ${q[0]} ${q[1] - H / 2} ${q[0]} ${q[1]}` : `M${q[0]} ${q[1]}`).join(' ');
     const reached = L >= zFrom; const deco = z.deco.map((d, i) => `<i class="jdeco" style="left:${[6, 88, 10, 84][i]}%;top:${[18, 34, 64, 82][i]}%">${d}</i>`).join('');
     const nd = nodes.map(([l, r], i) => {
