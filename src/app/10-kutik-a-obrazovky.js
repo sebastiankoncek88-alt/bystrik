@@ -727,13 +727,13 @@ function answer(val, el) {
   if (Q.answered) return; Q.answered = true;
   const q = Q.cur, p = P(); const ok = q.input ? Number(val) === q.raw : val === q.answer; try { buddyAnswer(ok); } catch (e) { }
   if (Q.mode === 'test') {
-    const ts = topicStat(p, q.topic); ts.total++; p.stats.answered++; countDay(ok); bump(q.s);
+    const ts = topicStat(p, q.topic); ts.total++; ts.last = Date.now(); p.stats.answered++; countDay(ok); bump(q.s);
     if (ok) { ts.correct++; p.stats.correct++; Q.correct++; bump('correct'); Q.xp += Q.topicIds.length === 1 && isDayTopic(p, Q.topicIds[0]) ? 24 : 12; }
     Q.tlog.push({ t: q.text, a: q.full || q.answer, g: q.input ? fmt(String(val)) : String(val), ok, ex: q.ex || '', id: q.topic }); reviewNote(p, q, ok);
     sfx('tap'); if (q.input) $('#padshow').classList.add('picked'); else { const o = $('#opts'); if (o) o.classList.add('locked'); if (el) el.classList.add('picked'); }
     TIMERS.push(setTimeout(() => { Q.i++; if (Q.i >= Q.total) return finishQuiz(); nextQ(); renderQ(); }, 450)); return;
   }
-  const ts = topicStat(p, q.topic); ts.total++; p.stats.answered++; countDay(ok); bump(q.s);
+  const ts = topicStat(p, q.topic); ts.total++; ts.last = Date.now(); p.stats.answered++; countDay(ok); bump(q.s);
   if (Q.mode !== 'time') reviewNote(p, q, ok);
   if (Q.mode !== 'time') Q.tlog.push({ t: q.text, a: q.full || q.answer, g: q.input ? fmt(String(val)) : String(val), ok, ex: q.ex || '', id: q.topic });
   if (ok) { ts.correct++; p.stats.correct++; Q.correct++; Q.combo++; bump('correct'); let g = (Q.mode === 'time' ? 8 : 10) + (Q.combo >= 3 ? 2 : 0); if (q.calcUsed) g = Math.max(1, Math.round(g / 2)); Q.xp += g; sfx('ok'); buzz(15); floatXp(el, '+' + g + (q.calcUsed ? ' 🧮' : '')); burst(el); okWave(el); fxAnswer(true, el); setMood('happy'); const pk = $('.peek'); if (pk) { pk.classList.remove('happy'); void pk.offsetWidth; pk.classList.add('happy'); if (Math.random() < .5) peekSay(pick(PRAISE)); } if (Q.combo >= 3 && Q.combo % 3 === 0) confetti(40, .55); }
@@ -768,8 +768,9 @@ function showTopicReward(rw) {
 }
 function finishQuiz() {
   const fb = $('#fb'); if (fb) fb.remove(); clearTimers();
-  const p = P(); const before = p.xp; let bonus = 0, stars = 0;
+  const p = P(); const before = p.xp; let bonus = 0, stars = 0; const gid = Q.topicIds.length === 1 && TOPIC[Q.topicIds[0]] ? Q.topicIds[0] : null; const gb = gid ? gStage(p.topics[gid]) : 0;
   if (Q.mode === 'review') { const f = Q.correct / Q.total; stars = f >= 1 ? 3 : f >= .8 ? 2 : f >= .5 ? 1 : 0; bump('quizzes'); logAct('review', null, Q.correct, Q.total); }
+  else if (Q.mode === 'water') { const f = Q.correct / Q.total; stars = f >= 1 ? 3 : f >= .6 ? 2 : f > 0 ? 1 : 0; bump('quizzes'); logAct('water', Q.topicIds[0], Q.correct, Q.total); waterDone(p, Q.topicIds[0]); }
   else if (Q.mode === 'quiz' || Q.mode === 'daily' || Q.mode === 'test' || Q.mode === 'go') {
     stars = Q.correct >= 10 ? 3 : Q.correct >= 8 ? 2 : Q.correct >= 5 ? 1 : 0; p.stats.quizzes++; bump('quizzes'); if (stars === 3) bump('stars3');
     if (Q.correct === 10) { p.stats.perfect++; bonus += 30; }
@@ -778,7 +779,7 @@ function finishQuiz() {
     else { if (p.dailyDone !== today()) { p.dailyDone = today(); p.stats.daily++; bonus += 50; } bump('daily'); logAct('daily', null, Q.correct, Q.total); }
   } else { p.stats.bestTime = Math.max(p.stats.bestTime, Q.correct); const ts = topicStat(p, Q.topicIds[0]); ts.time = Math.max(ts.time || 0, Q.correct); bump('time'); logAct('time', Q.topicIds[0], Q.correct, Q.i + 1); }
   gain(p, Q.xp + bonus); touchStreak(p); checkBadges(p); save(); clsPush();
-  if (TREW) { const rw = TREW; TREW = null; const tryShow = n => { if ($('.over') || PENDING.length || ['quiz', 'game'].includes(UI.view)) { if (n < 60) setTimeout(() => tryShow(n + 1), 800); return; } showTopicReward(rw); }; setTimeout(() => tryShow(0), 2200); } go('result', { tlog: Q.tlog, kind: Q.mode, correct: Q.correct, total: Q.mode === 'time' ? Q.i + (Q.answered ? 1 : 0) : Q.total, stars, xp: Q.xp + bonus, bonus, before, after: p.xp, retry: Q.topicIds, back: Q.back }, 'u');
+  if (TREW) { const rw = TREW; TREW = null; const tryShow = n => { if ($('.over') || PENDING.length || ['quiz', 'game'].includes(UI.view)) { if (n < 60) setTimeout(() => tryShow(n + 1), 800); return; } showTopicReward(rw); }; setTimeout(() => tryShow(0), 2200); } go('result', { g: gid ? { id: gid, b: gb, a: gStage(p.topics[gid]) } : null, tlog: Q.tlog, kind: Q.mode, correct: Q.correct, total: Q.mode === 'time' ? Q.i + (Q.answered ? 1 : 0) : Q.total, stars, xp: Q.xp + bonus, bonus, before, after: p.xp, retry: Q.topicIds, back: Q.back }, 'u');
 }
 async function explainQ() {
   const q = Q.cur; const box = $('#explain'); const btn = $('[data-a="explain"]'); if (btn) btn.remove();
@@ -857,34 +858,47 @@ AFTER.write = () => {
 function writeFinish() { const p = P(); const before = p.xp; const xp = W.ok * 5 + 5; gain(p, xp); logAct('write', null, W.ok, W.list.length); touchStreak(p); checkBadges(p); save(); const r = { kind: 'write', correct: W.ok, total: W.list.length, xp, bonus: 0, before, after: p.xp, back: { v: 'learn', p: {} } }; W.i = W.list.length; go('result', r, 'u'); }
 /* --- vyhodnotenie kvízu --- */
 function evalHTML(r) {
-  if (!r.tlog || !r.tlog.length || !['quiz', 'daily', 'go', 'test', 'review'].includes(r.kind)) return '';
+  if (!r.tlog || !r.tlog.length || !['quiz', 'daily', 'go', 'test', 'review', 'water'].includes(r.kind)) return '';
   const good = r.tlog.filter(x => x.ok), bad = r.tlog.filter(x => !x.ok);
   const byT = {}; bad.forEach(x => { if (x.id && TOPIC[x.id]) byT[x.id] = (byT[x.id] || 0) + 1; }); const rep = Object.entries(byT).sort((a, b) => b[1] - a[1]);
   const line = x => `<div class="tl ${x.ok ? 'ok' : 'no'}"><b>${x.ok ? '✅' : '❌'} ${esc(x.t)}</b>${x.ok ? `<span>Tvoja odpoveď: ${esc(x.g)}</span>` : `<span>Tvoja odpoveď: <s>${esc(x.g)}</s></span><span>Správne: <b>${esc(x.a)}</b></span>${x.ex ? `<span class="muted">💡 ${esc(x.ex)}</span>` : ''}`}</div>`;
   return `<section class="card tlog"><h2>📋 Vyhodnotenie</h2><div class="evsum"><div class="ok"><b>${good.length}</b><span>správne</span></div><div class="no"><b>${bad.length}</b><span>${plural(bad.length, 'chyba', 'chyby', 'chýb')}</span></div></div>
-  ${rep.length ? `<div class="evrep"><h3>🔁 Toto si zopakuj</h3>${rep.map(([id, n]) => `<div class="evt"><span>${TOPIC[id].icon || '📘'} ${esc(TOPIC[id].name)}</span><small>${n} ${plural(n, 'chyba', 'chyby', 'chýb')}</small></div>`).join('')}<button class="btn primary block" data-a="ev-practice">💪 Precvičiť chyby</button></div>` : bad.length ? '' : `<p class="b" style="color:var(--good)">🌟 Bez jedinej chyby. Nič netreba opakovať!</p>`}
+  ${rep.length ? `<div class="evrep"><h3>🔁 Toto si zopakuj</h3>${rep.map(([id, n]) => `<div class="evt"><span>${TOPIC[id].icon || '📘'} ${esc(TOPIC[id].name)}</span><small>${n} ${plural(n, 'chyba', 'chyby', 'chýb')}</small></div>`).join('')}</div>` : bad.length ? '' : `<p class="b" style="color:var(--good)">🌟 Bez jedinej chyby. Nič netreba opakovať!</p>`}
   ${bad.length ? `<h3>❌ Čo sa nepodarilo</h3>${bad.map(line).join('')}` : ''}
   ${good.length ? `<details class="evok"><summary>✅ Čo si ${P() && P().av.gender === 'd' ? 'vedela' : 'vedel'} (${good.length})</summary>${good.map(line).join('')}</details>` : ''}</section>`;
 }
 /* --- výsledok --- */
+const QKINDS = ['quiz', 'daily', 'go', 'test', 'review', 'water']; let GAINC = 0;
+const RSTAR = (on, d, sz, rot) => `<svg class="rs2star${on ? '' : ' off'}" width="${sz}" height="${sz}" viewBox="0 0 48 48" style="--r:${rot}deg;animation-delay:${d}ms" aria-hidden="true"><path d="M24 3l6.2 12.6 13.9 2-10 9.8 2.4 13.8L24 34.7l-12.5 6.5 2.4-13.8-10-9.8 13.9-2z" fill="${on ? '#FCD86F' : '#EFE5D6'}" stroke="${on ? '#8A5A00' : '#D9CFC3'}" stroke-width="2.6" stroke-linejoin="round"/>${on ? '<path d="M24 9l3.5 7.2" stroke="#FFF3C4" stroke-width="3" stroke-linecap="round"/>' : ''}</svg>`;
 VIEWS.result = r => {
-  const p = P(); const b = levelInfo(r.before);
-  const big = (e, h, s = '') => `<div style="font-size:4rem;line-height:1;animation:boing .6s">${e}</div><h1>${h}</h1>${s}`;
-  const head = r.kind === 'time' ? big('⏱️', `${r.correct} správnych za minútu!`, `<div class="score muted">Najlepší výsledok: ${p.stats.bestTime}</div>`)
-    : r.kind === 'cards' ? big('🃏', 'Všetky kartičky zvládnuté!')
-      : r.kind === 'pex' ? big('🧩', 'Pexeso hotové!', `<div class="score">Počet ťahov: ${r.moves}</div>`)
-        : r.kind === 'match' ? big('🔗', r.sort ? 'Všetko roztriedené!' : 'Všetko pospájané!', `<div class="score">${r.sort ? `Správne: ${r.correct} z ${r.total}` : `Chyby: ${r.mistakes}`}</div>`)
-          : r.kind === 'dict' ? big('✏️', r.correct === r.total ? 'Diktát bez chyby!' : 'Diktát hotový!', `<div class="score">Správne: ${r.correct} z ${r.total}</div>`)
-          : r.kind === 'write' ? big('✍️', 'Pekne napísané!', `<div class="score">Na prvý pokus: ${r.correct} z ${r.total}</div>`)
-          : r.kind === 'read' ? big('📖', 'Výborne si čítal(a)!', `<div class="score">Otázky: ${r.correct} z ${r.total} správne</div>`)
-          : r.kind === 'game' ? big(GAMES[r.game].i, `${r.score} ${plural(r.score, 'bod', 'body', 'bodov')}!`, `<div class="score muted">Najlepšie: ${p.best[r.game] || 0}</div>`)
-            : `<div class="bigstars">${[0, 1, 2].map(i => `<span class="${i < r.stars ? '' : 'off'}" style="animation-delay:${300 + i * 300}ms">⭐</span>`).join('')}</div><h1>${r.stars === 3 ? 'Dokonalé!' : r.stars === 2 ? 'Výborne!' : r.stars === 1 ? 'Dobrá práca!' : 'Ide to, trénuj ďalej!'}</h1><div class="score">${r.correct} z ${r.total} správne</div>`;
-  const good = r.kind === 'quiz' || r.kind === 'daily' || r.kind === 'go' || r.kind === 'test' || r.kind === 'review' ? r.stars >= 2 : true; const bsay = good ? pick(['Si úžasný!', 'Paráda, len tak ďalej!', 'Som na teba hrdý!', 'Výborne si to zvládol!']) : pick(['Nevadí, nabudúce to bude lepšie!', 'Skús to ešte raz, dáš to!', 'Každý sa učí, aj ja!']);
-  return `<main class="view nonav" style="justify-content:center"><div class="resbear ${good ? 'cheer' : 'comfort'}">${bearSvg(good ? 'cheer' : 'comfort')}<span class="rbub">${bsay}</span></div><section class="card result">${head}<div class="xpgain">+<span id="xpc">0</span> bodov · +${Math.max(1, Math.round(r.xp / 5))} ${COIN}${r.bonus ? ` <span class="muted" style="font-size:1rem">(bonus ${r.bonus})</span>` : ''}</div><div style="width:100%"><div style="display:flex;justify-content:space-between;font-weight:800"><span>Level <span id="lvn">${b.L}</span></span><span class="muted" id="lvt">${b.cur} / ${b.need}</span></div><div class="xpbar" style="height:18px"><i id="xpb" style="width:${b.pct}%"></i></div></div><div class="rowbtns"><button class="btn primary" data-a="res-back">✓ Hotovo</button><button class="btn" data-a="res-again">🔁 Skúsiť znova</button></div></section>${evalHTML(r)}</main>`;
+  const p = P(); const b = levelInfo(r.before); const fem = p.av && p.av.gender === 'd'; const isQ = QKINDS.includes(r.kind);
+  if (r.coins == null) { r.coins = GAINC; GAINC = 0; }
+  const good = isQ ? r.stars >= 2 : true; const one = r.retry && r.retry.length === 1 && TOPIC[r.retry[0]] ? TOPIC[r.retry[0]] : null;
+  const KN = { daily: 'Denná výzva', go: 'Tvoje dnešné učenie', review: 'Opakovanie chýb', test: 'Test' };
+  const O = { time: ['⏱️', `${r.correct} správnych za minútu`, `Najlepší výsledok: ${p.stats.bestTime}`], cards: ['🃏', 'Všetky kartičky zvládnuté', one ? one.name : ''], pex: ['🧩', 'Pexeso hotové', `Počet ťahov: ${r.moves}`], match: ['🔗', r.sort ? 'Všetko roztriedené' : 'Všetko pospájané', r.sort ? '' : `Chyby: ${r.mistakes}`], dict: ['✏️', r.correct === r.total ? 'Diktát bez chyby' : 'Diktát hotový', ''], write: ['✍️', 'Pekne napísané', 'Na prvý pokus'], read: ['📖', `Výborne si ${fem ? 'čítala' : 'čítal'}`, 'Otázky k príbehu'], game: [r.game && GAMES[r.game] ? GAMES[r.game].i : '🎮', `${r.score} ${plural(r.score || 0, 'bod', 'body', 'bodov')} v hre`, `Najlepšie: ${(p.best || {})[r.game] || 0}`] };
+  const ttl = isQ ? (r.kind === 'water' ? (r.stars >= 2 ? 'Kvietok je poliaty!' : 'Kvietok ešte potrebuje vodu') : r.stars === 3 ? (r.correct === r.total ? 'Bez jedinej chyby!' : 'Dokonalé!') : r.stars === 2 ? `Super, ${esc(p.name)}!` : r.stars === 1 ? 'Dobrá práca!' : 'Ide to, trénuj ďalej') : (O[r.kind] || ['', 'Hotovo'])[1];
+  const sub = isQ ? (one ? esc(one.name) : KN[r.kind] || '') : esc((O[r.kind] || [])[2] || '');
+  const top = isQ ? `<div class="rs2stars">${RSTAR(r.stars > 0, 300, 64, -12)}${RSTAR(r.stars > 1, 600, 84, 0)}${RSTAR(r.stars > 2, 900, 64, 12)}</div>` : `<div class="rs2ico">${(O[r.kind] || ['🎉'])[0]}</div>`;
+  const conf = good && !document.documentElement.classList.contains('lite') ? `<span class="rs2conf" aria-hidden="true">${['#E8562A', '#408AD3', '#FCD86F', '#3E9A5A', '#D9486A', '#7C66D6', '#FCD86F', '#3E9A5A', '#408AD3', '#E8562A'].map((c, i) => `<i style="left:${6 + i * 9.5}%;background:${c};animation-duration:${2.8 + (i % 4) * .3}s;animation-delay:${(i * 0.37) % 2}s"></i>`).join('')}</span>` : '';
+  const bsay = good ? pick([`${fem ? 'Zvládla' : 'Zvládol'} si to!`, 'Mám z teba radosť!', 'Takto sa to robí!', 'Ide ti to čoraz lepšie!']) : pick(['Nevadí, spolu to natrénujeme.', 'Chyby si uložím do záhradky.', 'Skúsime to ešte raz?']);
+  const hasTot = r.total != null && r.correct != null;
+  const tile = (ic, v, l, c) => `<div class="rs2tile" style="--tc:${c}"><span class="rti">${ic}</span><b>${v}</b><small>${l}</small></div>`;
+  const ICK = '<svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#3E9A5A"/><path d="M10 16.5l4 4 8-9" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const IPT = '<svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l3.8 7.8 8.6 1.2-6.2 6 1.5 8.5L16 22.5l-7.7 4 1.5-8.5-6.2-6 8.6-1.2z" fill="#7C66D6" stroke="#3B2A33" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  const tiles = `<div class="rs2tiles">${hasTot ? tile(ICK, `${r.correct} z ${r.total}`, 'správne', 'var(--rs-g)') : ''}${tile(IPT, `+<span id="xpc">0</span>`, 'bodov', 'var(--rs-l)')}${tile(COIN, '+' + (r.coins || 0), plural(r.coins || 0, 'slniečko', 'slniečka', 'slniečok'), 'var(--rs-y)')}</div>`;
+  const g = r.g && r.g.a > 0 && TOPIC[r.g.id] ? r.g : null;
+  const gtxt = g ? (r.kind === 'water' ? (r.stars >= 2 ? 'Kvietok je zase svieži' : 'Polej ho zajtra ešte raz') : g.b === 0 ? 'V záhradke ti vyrástol nový kvietok' : g.a > g.b ? 'Tvoj kvietok vyrástol' : 'Kvietok si polial' + (fem ? 'a' : '')) : '';
+  const gcard = g ? `<button class="card rs2garden press" data-a="nav" data-v="garden">${plantIcon(g.a, GARDEN_COL[TOPIC[g.id].s] || '#F29BB0', false, 50, 62)}<span class="gtx"><small>Záhradka vedomostí</small><b>${gtxt}</b></span><span class="rs2go">Pozrieť</span></button>` : '';
+  const bad = (r.tlog || []).some(x => !x.ok && x.id && TOPIC[x.id]);
+  const btns = r.kind === 'water' ? `<div class="rs2btns one"><button class="btn primary" data-a="res-back">Späť do záhradky</button></div>` : bad && r.kind !== 'review' ? `<div class="rs2btns"><button class="btn" data-a="ev-practice">Zopakovať chyby</button><button class="btn primary" data-a="res-back">Pokračovať</button></div>` : `<div class="rs2btns"><button class="btn" data-a="res-again">Ešte raz</button><button class="btn primary" data-a="res-back">Pokračovať</button></div>`;
+  return `<main class="view nonav nopad rs2"><section class="rs2hero${good ? '' : ' soft'}"><i class="rs2c1" aria-hidden="true"></i><i class="rs2c2" aria-hidden="true"></i>${conf}<button class="iconbtn press rs2x" data-a="res-back" aria-label="Zavrieť">✕</button>${top}<div class="rs2bear ${good ? 'cheer' : 'comfort'}">${bearSvg(good ? 'cheer' : 'comfort')}</div><span class="rs2bub">${bsay}</span></section>
+  <div class="rs2body"><div class="rs2head"><h1>${ttl}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${tiles}
+  <div class="rs2lv"><div class="rs2lvt"><span>Úroveň <span id="lvn">${b.L}</span></span><span id="lvt">${b.cur} / ${b.need}</span></div><div class="xpbar rs2bar"><i id="xpb" style="width:${b.pct}%"></i></div></div>
+  ${gcard}${btns}${evalHTML(r)}</div></main>`;
 };
 AFTER.result = () => {
   const r = UI.params; if (r.kind === 'test' && r.stars >= 2) { const p = P(); if (p.keyTest !== today()) { p.keyTest = today(); p.coins = (p.coins || 0) + 20; save(); setTimeout(() => { hint('Za test dostávaš 20 slniečok! ☀️'); sfx('coin'); }, 1600); } } const a = levelInfo(r.after), b = levelInfo(r.before);
-  if (r.kind === 'quiz' || r.kind === 'daily' || r.kind === 'go' || r.kind === 'test' || r.kind === 'review') { for (let i = 0; i < r.stars; i++) setTimeout(() => sfx('star', i), 300 + i * 300); if (r.stars === 3) setTimeout(() => confetti(140), 1100); } else setTimeout(() => confetti(90), 300);
+  if (QKINDS.includes(r.kind)) { for (let i = 0; i < r.stars; i++) setTimeout(() => sfx('star', i), 300 + i * 300); if (r.stars === 3) setTimeout(() => confetti(140), 1100); } else setTimeout(() => confetti(90), 300);
   let n = 0; const step = Math.max(1, Math.ceil(r.xp / 30)); const iv = setInterval(() => { n = Math.min(r.xp, n + step); const el = $('#xpc'); if (!el) return clearInterval(iv); el.textContent = n; if (n >= r.xp) clearInterval(iv); }, 30);
   setTimeout(() => {
     const bar = $('#xpb'); if (!bar) return;
@@ -1482,7 +1496,7 @@ function dailySeq(p) {
 function giftsToday(p) { const t = today(); return (p.log || []).filter(l => l.k === 'gift' && dkey(new Date(l.t)) === t).length; }
 let VIEWDATA = null, PSEL_SAVED = null;
 VIEWS.remote = () => { const saved = DATA, ok = PARENT_OK; DATA = VIEWDATA; PARENT_OK = true; if (!DATA.profiles.find(x => x.id === PSEL)) PSEL = DATA.current || (DATA.profiles[0] && DATA.profiles[0].id); let html; try { html = VIEWS.parent(); } finally { DATA = saved; PARENT_OK = ok; } return `<div class="remotebar">👀 Len na pozretie: postup z iného zariadenia (záloha z ${fmtTime(VIEWDATA._at || Date.now())})<button class="btn small" data-a="remote-close">Zavrieť</button></div><div class="readonly">${html}</div>`; };
-const KIND = { 'game-pexeso': 'Minihra Pexeso', 'game-jump': 'Minihra Skákajúci Bystrík', 'game-rocket': 'Minihra Raketa na Mesiac', 'game-fish': 'Minihra Rybárik', 'game-run': 'Minihra Lesný beh', go: 'Pokračuj (mix učenia)', 'game-order': 'Minihra Zoraď čísla', 'game-simon': 'Minihra Pamätaj si', 'game-race': 'Minihra Počtové preteky', rread: 'Odmena od rodiča za čítanie', dict: 'Diktát', 'game-word': 'Minihra Poskladaj slovo', 'game-frog': 'Minihra Žabka', review: 'Opakovanie chýb', write: 'Písanie prstom', duel: 'Súboj', test: 'Test', ptask: 'Splnená úloha od rodiča', gift: 'Odmena od rodiča', 'game-mole': 'Minihra Chyť škrečka', read: 'Čítanka – nahrávka', readq: 'Čítanka – otázky', quiz: 'Kvíz', time: 'Na čas', daily: 'Denná výzva', cards: 'Kartičky', pex: 'Pexeso', match: 'Spájačka', sort: 'Triedička', 'game-balloons': 'Minihra Balóny', 'game-rain': 'Minihra Slovný dážď', 'game-tf': 'Minihra Pravda či nie' };
+const KIND = { water: 'Záhradka – polievanie', 'game-pexeso': 'Minihra Pexeso', 'game-jump': 'Minihra Skákajúci Bystrík', 'game-rocket': 'Minihra Raketa na Mesiac', 'game-fish': 'Minihra Rybárik', 'game-run': 'Minihra Lesný beh', go: 'Pokračuj (mix učenia)', 'game-order': 'Minihra Zoraď čísla', 'game-simon': 'Minihra Pamätaj si', 'game-race': 'Minihra Počtové preteky', rread: 'Odmena od rodiča za čítanie', dict: 'Diktát', 'game-word': 'Minihra Poskladaj slovo', 'game-frog': 'Minihra Žabka', review: 'Opakovanie chýb', write: 'Písanie prstom', duel: 'Súboj', test: 'Test', ptask: 'Splnená úloha od rodiča', gift: 'Odmena od rodiča', 'game-mole': 'Minihra Chyť škrečka', read: 'Čítanka – nahrávka', readq: 'Čítanka – otázky', quiz: 'Kvíz', time: 'Na čas', daily: 'Denná výzva', cards: 'Kartičky', pex: 'Pexeso', match: 'Spájačka', sort: 'Triedička', 'game-balloons': 'Minihra Balóny', 'game-rain': 'Minihra Slovný dážď', 'game-tf': 'Minihra Pravda či nie' };
 function fmtTime(t) { const d = new Date(t); const k = dkey(d); const hm = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; return k === today() ? `dnes ${hm}` : k === daysAgo(1) ? `včera ${hm}` : `${d.getDate()}. ${d.getMonth() + 1}. ${hm}`; }
 let PTAB = 'over'; let PS = null; const PACC = {};
 let PLOCKT = null; const plockArm = () => { clearTimeout(PLOCKT); if (typeof PARENT_OK !== 'undefined' && PARENT_OK) PLOCKT = setTimeout(() => { if (PARENT_OK && ['parent', 'remote', 'teacher'].includes(UI.view)) { PARENT_OK = false; go(P() ? 'home' : 'profiles', {}, 'b'); toast('🔒 Rodičovský účet sa sám zamkol.'); } }, 180000); };
