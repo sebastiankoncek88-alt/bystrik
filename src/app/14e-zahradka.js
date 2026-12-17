@@ -52,7 +52,7 @@ VIEWS.garden = () => {
       : `<div class="card gok">${bearSvg('wave')}<p class="b">Prvý kvietok tu vyrastie, keď zvládneš nejakú tému aspoň na jednu hviezdu.</p><button class="btn primary block" data-a="nav" data-v="learn">Ísť sa učiť</button></div>`}</div></main>${nav('me')}`;
 };
 const ICO_BACK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-function startWater(id) { if (!TOPIC[id]) return; sfx('whoosh'); startQuiz([id], 'water', { v: 'garden', p: {} }, { total: 3 }); }
+function startWater(id, back) { if (!TOPIC[id]) return; sfx('whoosh'); startQuiz([id], 'water', back || { v: 'garden', p: {} }, { total: 3 }); }
 /* po poliatí: zapamätaj si čas a posuň uložené chyby tejto témy */
 function waterDone(p, id) {
   const ts = topicStat(p, id); ts.last = Date.now();

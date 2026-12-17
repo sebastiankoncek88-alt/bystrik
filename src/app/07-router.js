@@ -47,7 +47,7 @@ function render(dir) {
   app.innerHTML = VIEWS[UI.view](UI.params); document.documentElement.classList.toggle('xmas', XMAS()); document.documentElement.classList.toggle('adult', ['parent', 'pin', 'psetup', 'teacher', 'remote', 'plan'].includes(UI.view)); document.documentElement.classList.toggle('luna', UI.view === 'games');
   const v = app.querySelector('.view'); if (v && dir) v.classList.add('enter-' + dir);
   AFTER[UI.view] && AFTER[UI.view]();
-  applyRoom(); navPill(); document.documentElement.classList.toggle('advbg', UI.view === 'advent'); setTimeout(scrollReveal, 80); if (CHG) setTimeout(chgStep, 260); if (nightOn() !== LASTNIGHT) applyTheme(true); bearObs(); pathFireworks(); try { buddySync(); } catch (e) { }
+  applyRoom(); navPill(); document.documentElement.classList.toggle('advbg', ['advent', 'sky', 'skyc'].includes(UI.view)); setTimeout(scrollReveal, 80); if (CHG) setTimeout(chgStep, 260); if (nightOn() !== LASTNIGHT) applyTheme(true); bearObs(); pathFireworks(); try { buddySync(); } catch (e) { }
   if (!['quiz', 'cards', 'pexeso', 'match', 'sort', 'game', 'result', 'onboard'].includes(UI.view)) setTimeout(flushPending, 350);
 }
 let LASTCOINS = -1;
@@ -64,7 +64,7 @@ const NAVIC = {
 function nav(on) {
   const p = P(); const d = ensureDay(p); const claimable = d.tasks.some(id => { const T = TASKS.find(x => x.id === id); return !d.claimed.includes(id) && (d.cnt[T.k] || 0) >= T.t; }) || drReady(p);
   const fresh = (p.seenRewards || 1) < levelInfo(p.xp).L;
-  if (['shop', 'wardrobe', 'friends', 'board', 'rewards', 'settings', 'room', 'garden'].includes(on)) on = 'me'; if (['games', 'chat', 'notes', 'reads', 'read', 'dict', 'write', 'subject'].includes(on)) on = 'learn';
+  if (['shop', 'wardrobe', 'friends', 'board', 'rewards', 'settings', 'room', 'garden', 'sky', 'skyc'].includes(on)) on = 'me'; if (['games', 'chat', 'notes', 'reads', 'read', 'dict', 'write', 'subject'].includes(on)) on = 'learn';
   const b = (v, n, dot) => `<button class="${on === v ? 'on' : ''}" data-a="nav" data-v="${v}" aria-label="${n}"><span class="ni">${NAVIC[v]}</span><span class="nl">${n}</span>${dot ? '<span class="dot"></span>' : ''}</button>`;
   return `<nav class="nav nav3"><div class="in">${b('home', 'Dnes', claimable && on !== 'home')}${b('learn', 'Učenie')}${typeof ADV_ON === 'function' && ADV_ON() ? `<button class="nxt ${on === 'advent' ? 'on' : ''}" data-a="nav" data-v="advent" aria-label="Vianoce"><span class="ni">🌲</span>${advTodo(p) && on !== 'advent' ? '<span class="dot"></span>' : ''}</button>` : ''}${b('me', 'Ja', (fresh || needBackup() || !!(FR && FR.total > 0)) && on !== 'me')}</div></nav>`;
 }
