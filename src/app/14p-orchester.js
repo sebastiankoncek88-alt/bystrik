@@ -65,7 +65,7 @@ VIEWS.orch = () => {
   const nextI = OR_INS.find((x, k) => !orOpen(p, k));
   const sun = new Date().getDay() === 0;
   const rows = open.map(k => { const x = OR_INS[k]; return `<div class="orrow" style="--c:${x.c}"><span class="orlab">${x.i}</span>${Array.from({ length: 8 }, (_, s) => `<button class="orcell press orcol${s % 2 ? '' : ' beat'}" data-a="or-cell" data-k="${k}" data-s="${s}" aria-label="${x.t} ${s + 1}"></button>`).join('')}</div>`; }).join('');
-  return `<main class="view orview">${topbar('back-me')}<header class="orhead"><b>Spoločný orchester</b><small>Ťukaj na kamienky a zlož pesničku pre celú rodinu.</small></header>
+  return `<main class="view orview">${topbar('back-games')}<header class="orhead"><b>Spoločný orchester</b><small>Ťukaj na kamienky a zlož pesničku pre celú rodinu.</small></header>
   ${orStageHTML(p, 0)}
   <div class="ortabs">${Array.from({ length: OR_BARS }, (_, b) => b < o.bars ? `<button class="ortab press${b === ORC.bar ? ' on' : ''}" data-a="or-bar" data-v="${b}">Takt ${b + 1}</button>` : `<button class="ortab lock press" data-a="or-warm">🔒 ${b + 1}</button>`).join('')}</div>
   <section class="card orgrid">${rows}<p class="orhelp">${open.length > 1 ? 'Ťukaj opakovane – kamienok mení výšku tónu. Bubon: bum, tlesk, ticho.' : 'Bubon: bum, tlesk, ticho. Ďalší muzikanti prídu za správne odpovede.'}</p>

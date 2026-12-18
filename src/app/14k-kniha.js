@@ -28,7 +28,7 @@ VIEWS.book = () => {
   const cover = `<article class="bkpage bkcover"><span class="bkcorner" aria-hidden="true"></span><b class="bkct">Moja kniha objavov</b><span class="bkcbear" aria-hidden="true">${bearSvg('cheer')}</span><span class="bkcn">${esc(p.name)}</span><small>${n} ${plural(n, 'stránka', 'stránky', 'stránok')}</small></article>`;
   const cur = BKP === 0 ? cover : bkPage(bk[BKP - 1], BKP - 1, p);
   const waitCard = wait.length ? `<button class="card bkwait press" data-a="bk-write" data-id="${wait[0]}"><span class="bkwi">${TOPIC[wait[0]].icon || '📘'}</span><span class="grow"><b>Nová stránka čaká</b><small>${esc(TOPIC[wait[0]].name)}${wait.length > 1 ? ` a ďalšie (${wait.length - 1})` : ''}</small></span><span class="bkgo">Vyplniť</span></button>` : `<p class="muted b" style="text-align:center">Novú stránku si vyplníš, keď zvládneš tému aspoň na 2 hviezdy.</p>`;
-  return `${topbar('back-me')}<main class="view bkview"><h1>Moja kniha objavov</h1>${waitCard}
+  return `${topbar('back-games')}<main class="view bkview"><h1>Moja kniha objavov</h1>${waitCard}
   <div class="bkbook"><div class="bkflip" id="bkflip">${cur}</div></div>
   <div class="bknav"><button class="iconbtn press" data-a="bk-turn" data-d="-1" ${BKP ? '' : 'disabled'} aria-label="Späť">◀</button><span>${BKP === 0 ? 'Obal' : `Stránka ${BKP} z ${n}`}</span><button class="iconbtn press" data-a="bk-turn" data-d="1" ${BKP < n ? '' : 'disabled'} aria-label="Ďalej">▶</button></div>
   ${n ? '<button class="btn block" data-a="bk-print">Vytlačiť knihu pre rodičov</button>' : ''}</main>${nav('me')}

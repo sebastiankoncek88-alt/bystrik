@@ -56,7 +56,7 @@ VIEWS.post = () => {
   const th = po.th ? row('th', PO_AN[po.th.a], `Poďakovanie od: ${esc(PO_AN[po.th.a].n)}`, 'V obálke je malý darček', 'new') : '';
   const today1 = row('l', a, `List od: ${esc(a.n)}`, l.done ? `Zajtra ti ${a.f ? 'odpíše' : 'odpíše'} a pošle suvenír` : l.open ? 'Čaká na tvoju odpoveď' : 'Ešte si ho neotvoril' + (p.av.gender === 'd' ? 'a' : ''), l.done ? 'sent' : l.open ? '' : 'new');
   const board = po.board.length ? `<div class="poboard">${po.board.slice().reverse().map((x, i) => `<div class="popin" style="--r:${((i * 37) % 13) - 6}deg"><i class="pin" aria-hidden="true"></i><span class="pe">${x.e}</span><b>${esc(x.n)}</b><small>od: ${esc(x.f)}</small></div>`).join('')}</div>` : `<div class="poboard empty"><p>Za každú odpoveď ti zvieratká na druhý deň pošlú malý suvenír. Pripneš si ho sem.</p></div>`;
-  return `${topbar('back-me')}<main class="view poview"><section class="pohero">${PO_BOX}<div><h1>Pošta pre Bystríka</h1><p>Každý deň príde list od niekoho z lesa. Pomôž mu a odpíš.</p></div></section>
+  return `${topbar('back-games')}<main class="view poview"><section class="pohero">${PO_BOX}<div><h1>Pošta pre Bystríka</h1><p>Každý deň príde list od niekoho z lesa. Pomôž mu a odpíš.</p></div></section>
   ${th}${today1}<div class="sec"><h2>Moja nástenka</h2><span class="eyebrow">${po.board.length}</span></div>${board}</main>${nav('me')}`;
 };
 let POL = null;

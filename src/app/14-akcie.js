@@ -184,6 +184,7 @@ const ACT = {
     sfx('pop'); setTimeout(() => { try { bearJoy($('.bcfig svg')); } catch (e) { } bearSay('Mňam, mňam! Ďakujem 🍯'); bearLoveUp(p, 2); setTimeout(() => { if (UI.view === 'home') { const c = $('#bearcorner'); if (c) c.outerHTML = bearCorner(P()); } }, 1500); }, 700); },
   'luna-sel': d => { if (LUNASEL === d.k) return; LUNASEL = d.k; sfx('pop'); render(null); },
   'back-me': () => go('me', {}, 'l'),
+  'back-games': () => go('games', {}, 'l'),
   'hero-bear': () => { const f = $('.h2bear'); if (f) { f.classList.remove('jump'); void f.offsetWidth; f.classList.add('jump'); } sfx('purr'); setTimeout(() => go('kutik', {}, 'f'), 420); },
   'back-home': () => go('home', {}, 'l'),
   'home-tasks': () => { const m = $('.hmore'); if (m) { m.open = true; sfx('pop'); setTimeout(() => (($('#hometasks') || m).scrollIntoView({ behavior: 'smooth', block: 'center' })), 80); } },
@@ -409,7 +410,7 @@ function bearJoy(svg) { if (!svg) return; svg.classList.remove('bhappy'); void s
 document.addEventListener('pointerdown', e => { const bear = e.target.closest('svg.bear'); if (bear) bearJoy(bear); });
 document.addEventListener('pointerdown', e => { const b = e.target.closest('.btn,.opt,.key,.chip,.mp,.bin,.mi2'); if (!b || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const r = b.getBoundingClientRect(); const sz = Math.max(r.width, r.height); const sp = document.createElement('span'); sp.className = 'ripple'; sp.style.cssText = `width:${sz}px;height:${sz}px;left:${e.clientX - r.left - sz / 2}px;top:${e.clientY - r.top - sz / 2}px`; b.appendChild(sp); setTimeout(() => sp.remove(), 550); });
 document.addEventListener('pointerdown', e => { const el = e.target.closest('.btn,.press,.nav button,.chip'); if (!el || el.closest('.designer') || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const r = document.createElement('i'); r.className = 'tapfx'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; document.body.appendChild(r); setTimeout(() => r.remove(), 520); }, { passive: true });
-const TAPSND = { nav: 'nav', subject: 'tap', topic: 'tap', game: 'tap', 'rtab-go': 'tap', mode: 'tap', back: 'back', 'quit-mode': 'back', 'back-me': 'back', 'back-home': 'back' };
+const TAPSND = { nav: 'nav', subject: 'tap', topic: 'tap', game: 'tap', 'rtab-go': 'tap', mode: 'tap', back: 'back', 'quit-mode': 'back', 'back-me': 'back', 'back-games': 'back', 'back-home': 'back' };
 document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el) return; ac(); const f = ACT[el.dataset.a]; if (f) { e.preventDefault(); const s = TAPSND[el.dataset.a]; if (s && !(s === 'nav' && el.dataset.v === UI.view)) sfx(s); f(el.dataset, el, e); } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeSheet(); return; }

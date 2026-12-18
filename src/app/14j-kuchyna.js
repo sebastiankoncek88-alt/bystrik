@@ -18,7 +18,7 @@ function ckPlan(g, rc) {
   return st;
 }
 function startCook() { const p = P(); const rc = CK_REC[Math.floor(Math.random() * CK_REC.length)]; CK = { rc, st: ckPlan(p.grade || 1, rc), i: 0, miss: 0, bowl: [], tap: 0, sc: [], ord: [], fin: 0 }; ckPrep(); sfx('whoosh'); go('cook', {}, 'u'); setTimeout(ckSay, 600); }
-const ckCur = () => CK.st[CK.i];
+const ckCur = () => CK && CK.st[CK.i];
 function ckText(s) {
   const rc = CK.rc;
   if (s.t === 'tap') return s.have ? `V mise už ${s.have < 5 && s.have > 1 ? 'sú' : 'je'} ${ckIt(s.ing, s.have)}. Potrebujeme ${s.need}. Pridaj toľko, koľko chýba.` : `Daj do misy ${ckIt(s.ing, s.n)}. Ťukaj na ingredienciu.`;
@@ -53,9 +53,10 @@ AFTER.cook = () => { const s = ckCur(); if (s && s.t === 'fin' && s.f !== 'mix' 
 function ckPrep() { const s = ckCur(); if (s && s.t === 'tap' && s.have) CK.bowl = Array(s.have).fill(s.ing[0]); }
 function ckNext(ok = true) { if (ok) { sfx('ok'); buzz(15); } CK.i++; CK.bowl = CK.bowl.slice(-8); CK.tap = 0; CK.sc = []; CK.ord = []; ckPrep(); render(null); setTimeout(ckSay, 350); }
 function ckBad(msg, el) { CK.miss++; sfx('no'); buzz([20, 30, 20]); if (el) { el.classList.remove('ckbad'); void el.offsetWidth; el.classList.add('ckbad'); } hint(msg); }
-ACT['cook'] = () => startCook();
+ACT['cook'] = d => { CK_BACK = d && d.from === 'games' ? 'games' : 'kutik'; startCook(); };
 ACT['ck-say'] = () => ckSay();
-ACT['quit-cook'] = () => { CK = null; go('kutik', {}, 'b'); };
+let CK_BACK = 'kutik';
+ACT['quit-cook'] = () => { CK = null; go(CK_BACK, {}, 'b'); };
 ACT['ck-add'] = (d, el) => { const s = ckCur(); if (CK.tap >= 15) return; CK.tap++; CK.bowl.push(s.ing[0]); sfx('pop'); const pile = $('.ckpile'); if (pile) { pile.innerHTML = CK.bowl.join(''); pile.classList.remove('drop'); void pile.offsetWidth; pile.classList.add('drop'); } const u = $('[data-a="ck-undo"]'); if (u) u.disabled = false; };
 ACT['ck-undo'] = () => { if (!CK.tap) return; CK.tap--; CK.bowl.pop(); sfx('tap'); render(null); };
 ACT['ck-check'] = (d, el) => { const s = ckCur(); if (CK.tap === s.n) { hint(`Áno, ${ckIt(s.ing, CK.tap)}!`); return ckNext(); } ckBad(CK.tap < s.n ? `Máš ${CK.tap}. Treba ešte trochu viac.` : `Máš ${CK.tap}. To je priveľa, jedno vyber.`, el); };

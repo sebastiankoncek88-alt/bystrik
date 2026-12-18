@@ -49,7 +49,7 @@ VIEWS.story = () => {
   const p = P(); const s = stOf(p); const can = stCanNew(p);
   const rows = ST_CH.map((c, i) => { const done = i < s.done; const next = i === s.done; const st = done ? 'done' : next && can ? 'new' : 'lock';
     return `<button class="card strow press ${st}" ${st === 'lock' ? 'disabled' : `data-a="st-open" data-i="${i}"`}><span class="stnum">${i + 1}</span><span class="grow"><b>${esc(c.t)}</b><small>${done ? 'Prečítané · ťukni a prečítaj znova' : next ? (can ? 'Nová kapitola na dnes' : 'Ďalšia kapitola zajtra') : 'Zatiaľ zamknuté'}</small></span>${st === 'new' ? '<em>Nová</em>' : done ? '<span class="stok">✓</span>' : '<span class="stlock">🔒</span>'}</button>`; }).join('');
-  return `${topbar('back-me')}<main class="view stview"><section class="sthero">${stScene('noc', 1)}<div class="sthtx"><h1>Bystrík a stratená hviezdička</h1><p>Rozprávka na pokračovanie. Každý deň jedna kapitola a ty rozhoduješ, kadiaľ pôjdeme.</p>${stShards(stShardCount(p, s.done))}</div></section>${s.done >= ST_CH.length ? `<div class="card stend">🌟 Rozprávka je celá! Kapitoly si môžeš prečítať znova.</div>` : ''}<div class="stlist">${rows}</div></main>${nav('me')}`;
+  return `${topbar('back-games')}<main class="view stview"><section class="sthero">${stScene('noc', 1)}<div class="sthtx"><h1>Bystrík a stratená hviezdička</h1><p>Rozprávka na pokračovanie. Každý deň jedna kapitola a ty rozhoduješ, kadiaľ pôjdeme.</p>${stShards(stShardCount(p, s.done))}</div></section>${s.done >= ST_CH.length ? `<div class="card stend">🌟 Rozprávka je celá! Kapitoly si môžeš prečítať znova.</div>` : ''}<div class="stlist">${rows}</div></main>${nav('me')}`;
 };
 /* --- čítanie kapitoly --- */
 let STR = null;

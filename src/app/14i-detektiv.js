@@ -75,6 +75,6 @@ function dtPick(k, el) {
   } else { DT.miss++; sfx('no'); buzz([20, 30, 20]); el.classList.remove('miss'); void el.offsetWidth; el.classList.add('miss'); say(`To je ${o.n}. Počúvaj ešte raz: ${c.q}`); }
 }
 ACT['dt-say'] = () => { if (!DT || DT.done) return; const c = DT.clues[DT.i]; say(c.q); const q = $('#dtq'); if (q) { q.classList.remove('pulse'); void q.offsetWidth; q.classList.add('pulse'); } };
-ACT['quit-detect'] = () => { DT = null; go('learn', {}, 'b'); };
+ACT['quit-detect'] = () => { DT = null; go('games', {}, 'b'); };
 ACT['detect'] = () => startDetect();
-ACT['dt-end'] = () => { const p = P(); const before = p.xp; const xp = Math.max(15, 40 - DT.miss * 4); gain(p, xp); logAct('detect', null, DT.clues.length, DT.clues.length + DT.miss); touchStreak(p); checkBadges(p); save(); const mi = DT.miss; DT = null; go('result', { kind: 'detect', correct: 5, total: 5 + mi, miss: mi, xp, bonus: 0, before, after: p.xp, back: { v: 'learn', p: {} } }, 'u'); };
+ACT['dt-end'] = () => { const p = P(); const before = p.xp; const xp = Math.max(15, 40 - DT.miss * 4); gain(p, xp); logAct('detect', null, DT.clues.length, DT.clues.length + DT.miss); touchStreak(p); checkBadges(p); save(); const mi = DT.miss; DT = null; go('result', { kind: 'detect', correct: 5, total: 5 + mi, miss: mi, xp, bonus: 0, before, after: p.xp, back: { v: 'games', p: {} } }, 'u'); };
