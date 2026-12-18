@@ -76,10 +76,10 @@ function parentNeedCard() { if (DATA.parent && DATA.parent.pin) return ''; retur
 function a2hsCard() { if ((window.claude && window.claude.use) || isStandalone() || DATA.a2hsHide) return ''; const ios = /iphone|ipad|ipod/i.test(navigator.userAgent); return `<div class="card a2card"><span class="ic">📲</span><span><b>Daj si Bystríka na plochu</b><span class="b" style="font-size:.86rem">Bude mať vlastnú ikonku a otvorí sa na celú obrazovku.</span>${A2HS ? '<button class="btn small primary" data-a="install" style="margin-top:6px">📲 Pridať na plochu</button>' : '<button class="btn small primary" data-a="a2guide" style="margin-top:6px">📲 Ako na to?</button>'}</span><button class="tutx" data-a="a2hs-hide" aria-label="Skryť">✕</button></div>`; }
 const PTOUR = [
   { h: 'Vitajte v rodičovskom účte', t: 'Krátko vám ukážem, čo tu nájdete. Sú to štyri časti v spodnej lište.', pt: 'over' },
-  { h: 'Spodná lišta', t: 'Prehľad, Zadať úlohu, Čítanka a Nastavenia. Prepínate ich dole.', pt: 'over', f: '.pnav' },
+  { h: 'Spodná lišta', t: 'Prehľad, Úlohy (Bystrík Plus), Čítanka a Nastavenia. Prepínate ich dole.', pt: 'over', f: '.pnav' },
   { h: 'Týždenný prehľad', t: 'Koľko dní sa dieťa učilo, úspešnosť a tip, čo skúsiť tento týždeň.', pt: 'over', f: '.weekcard' },
   { h: 'Podrobnosti', t: 'Ďalšie údaje sú zbalené. Ťuknutím na riadok ho rozbalíte.', pt: 'over', f: '.pacc' },
-  { h: 'Úlohy pre dieťa', t: 'Vyberte tému a odmenu. Keď dieťa úlohu splní, slniečka dostane samo.', pt: 'tasks', f: '.ptform' },
+  { h: 'Úlohy pre dieťa', t: 'Vyberte tému a odmenu. Keď dieťa úlohu splní, slniečka dostane samo.', pt: 'tasks', f: '.pthome' },
   { h: 'Čítanie', t: 'Tu si vypočujete nahrávky z čítanky, ohodnotíte ich a dieťa odmeníte.', pt: 'read', f: '.pcard' },
   { h: 'Nastavenia', t: 'Ročník, čo je povolené, pripomienka, priatelia, účet aj PIN. Ťuknite na riadok a otvorí sa.', pt: 'set', f: '.pslist' },
   { h: 'Späť k dieťaťu', t: 'Šípkou vľavo hore účet zamknete a vrátite telefón dieťaťu.', pt: 'over', f: '.top .iconbtn' }

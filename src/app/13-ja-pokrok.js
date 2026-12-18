@@ -97,7 +97,7 @@ function pTop(p, days, strong, weak, acc) {
   const wacc = q ? Math.round(c / q * 100) : acc; const mx = Math.max(10, ...days.map(d => d.v)); const nm = esc(p.name);
   const sent = w.length ? `${nm} sa učil${p.av.gender === 'd' ? 'a' : ''} <b>${w.length} ${plural(w.length, 'deň', 'dni', 'dní')}</b>, odpovedal${p.av.gender === 'd' ? 'a' : ''} na <b>${q} ${plural(q, 'otázku', 'otázky', 'otázok')}</b> s úspešnosťou <b>${wacc} %</b>.` : `${nm} sa tento týždeň ešte neučil${p.av.gender === 'd' ? 'a' : ''}. Stačí 5 minút denne.`;
   return `<section class="card pweek2"><span class="peb2">TENTO TÝŽDEŇ</span><p class="psent">${sent}</p><div class="pbars" role="img" aria-label="Odpovede za posledných 7 dní: ${days.map(d => d.v).join(', ')}">${days.map((d, i) => `<div><i style="height:${Math.max(4, Math.round(d.v / mx * 70))}px;background:${i === 6 ? 'var(--accent)' : '#D8D1E2'};animation-delay:${i * 50}ms"></i><span>${d.n}</span></div>`).join('')}</div></section>
-  <div class="pduo"><section class="card"><span class="peb2 g">${p.av.gender === 'd' ? 'IDE JEJ' : 'IDE MU'}</span>${strong.length ? strong.slice(0, 3).map(x => `<b>${esc(x.t.name)}</b>`).join('') : '<small>Ukáže sa po prvých kvízoch.</small>'}</section><section class="card"><span class="peb2 r">POTRÉNOVAŤ</span>${weak.length ? weak.slice(0, 2).map(x => `<b>${esc(x.t.name)}</b>`).join('') : '<small>Zatiaľ nič.</small>'}<button class="btn small pdark" data-a="ptab" data-t="tasks">Zadať ako úlohu</button></section></div>`;
+  <div class="pduo"><section class="card"><span class="peb2 g">${p.av.gender === 'd' ? 'IDE JEJ' : 'IDE MU'}</span>${strong.length ? strong.slice(0, 3).map(x => `<b>${esc(x.t.name)}</b>`).join('') : '<small>Ukáže sa po prvých kvízoch.</small>'}</section><section class="card"><span class="peb2 r">POTRÉNOVAŤ</span>${weak.length ? weak.slice(0, 2).map(x => `<b>${esc(x.t.name)}</b>`).join('') : '<small>Zatiaľ nič.</small>'}${weak.length ? `<button class="btn small pdark" data-a="pt-quick" data-id="${weak[0].t.id}">Zadať ako úlohu</button>` : ''}</section></div>`;
 }
 VIEWS.parent = () => {
   if (!PARENT_OK && !DATA.parent.pin && !DATA.parent.name) { UI.view = 'psetup'; return VIEWS.psetup(); }
@@ -126,32 +126,44 @@ VIEWS.parent = () => {
   return `<header class="top ptop"><button class="iconbtn press" data-a="parent-lock" aria-label="Zamknúť a vrátiť sa k dieťaťu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button><div class="who"><b>Pre rodičov</b><small>${DATA.parent.name ? `Vitajte, ${esc(DATA.parent.name)}` : 'Prehľad pokroku detí'}</small></div><span class="pkid"><span class="pkav">${avatarSvg(p.av, { crop: 'head' })}</span>${esc(p.name)}</span></header><main class="view pview">
   ${DATA.profiles.length > 1 ? `<div class="chips">${DATA.profiles.map(x => `<button class="chip ${x.id === p.id ? 'on' : ''}" data-a="psel" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>` : ''}
   ${PTAB === 'tasks' ? T_tasks() : PTAB === 'read' ? T_read() : PTAB === 'set' ? psetMenu(T_set(), p) : paccWrap(T_over(), 'over', false)}
-  <button class="btn block" data-a="parent-lock">🔒 Zamknúť a vrátiť sa k dieťaťu</button></main><nav class="nav pnav" aria-label="Sekcie rodičovského účtu"><div class="in">${[['over', '📊', 'Prehľad', 0], ['tasks', '📋', 'Zadať úlohu', 0], ['read', '📖', 'Čítanka', p.readings.filter(x => !x.rating).length], ['set', '⚙️', 'Nastavenia', needBackup() ? -1 : 0]].map(([k, i, n, c]) => `<button class="${PTAB === k ? 'on' : ''}" data-a="ptab" data-t="${k}"><span class="ni">${i}</span>${n}${c > 0 ? `<em class="pbadge">${c}</em>` : c < 0 ? '<span class="dot"></span>' : ''}</button>`).join('')}</div></nav>`;
+  <button class="btn block" data-a="parent-lock">🔒 Zamknúť a vrátiť sa k dieťaťu</button></main><nav class="nav pnav" aria-label="Sekcie rodičovského účtu"><div class="in">${[['over', '📊', 'Prehľad', 0], ['tasks', '📋', 'Úlohy ⭐', 0], ['read', '📖', 'Čítanka', p.readings.filter(x => !x.rating).length], ['set', '⚙️', 'Nastavenia', needBackup() ? -1 : 0]].map(([k, i, n, c]) => `<button class="${PTAB === k ? 'on' : ''}" data-a="ptab" data-t="${k}"><span class="ni">${i}</span>${n}${c > 0 ? `<em class="pbadge">${c}</em>` : c < 0 ? '<span class="dot"></span>' : ''}</button>`).join('')}</div></nav>`;
 };
 
 
-/* Rodič → Zadať úlohu: vizuálny výber témy (predmet → téma → cieľ → odmena) */
-let PTF = { m: 'task', s: 'mat', topic: null, stars: 2, coins: 10 };
+/* Rodič → Zadať úlohu (Plus): sprievodca krok za krokom. PTF.st: 0 = prehľad úloh, 1 = predmet, 2 = téma, 3 = cieľ a odmena */
+let PTF = { st: 0, m: 'task', s: 'mat', topic: null, stars: 2, coins: 10 };
 function ptTasksHTML(p) {
-  const F = PTF; const subs = ['mat', 'sjl', 'prv']; const ts = SUBJECTS[F.s].topics.filter(t => t.g === p.grade);
-  if (F.topic && !ts.find(t => t.id === F.topic)) F.topic = null;
-  const sel = F.topic && TOPIC[F.topic]; const act = (p.ptasks || []).filter(t => TOPIC[t.topic]).slice(0, 8);
-  const goals = [[1, 'aspoň 5 z 10', 'Ľahké'], [2, 'aspoň 8 z 10', 'Stredné'], [3, '10 z 10', 'Na plný počet']];
-  const sc = p.school && TOPIC[p.school];
-  return `<section class="card pcard ptpick">
-  <div class="ptseg"><button class="${F.m === 'task' ? 'on' : ''}" data-a="pt-mode" data-m="task">📋 Úloha s odmenou</button><button class="${F.m === 'school' ? 'on' : ''}" data-a="pt-mode" data-m="school">📌 Učivo zo školy</button></div>
-  <p class="ptlead">${F.m === 'task' ? `Vyberte tému. Keď ${esc(p.name)} získa v kvíze potrebné hviezdy, apka mu sama pridá slniečka.` : `Čo sa ${esc(p.name)} práve učí v škole? Tlačidlo Pokračuj bude túto tému ponúkať prednostne.`}</p>
-  ${F.m === 'school' && sc ? `<div class="ptcur"><span class="pti">${TOPIC[p.school].icon}</span><span class="grow"><small>Teraz v škole</small><b>${esc(TOPIC[p.school].name)}</b></span><button class="chip" data-a="sc-clear">Zrušiť</button></div>` : ''}
-  <div class="ptstep"><i>1</i>Predmet</div>
-  <div class="ptsubs">${subs.map(k => `<button class="ptsub s-${k} ${F.s === k ? 'on' : ''}" data-a="pt-subj" data-s="${k}"><span>${SUBJECTS[k].icon || ''}</span>${esc(SUBJECTS[k].name)}</button>`).join('')}</div>
-  <div class="ptstep"><i>2</i>Téma <small>${p.grade}. ročník · ${ts.length} ${plural(ts.length, 'téma', 'témy', 'tém')}</small></div>
-  <div class="pttopics">${ts.map(t => { const n = (p.topics[t.id] || {}).stars || 0; const busy = (p.ptasks || []).some(x => !x.done && x.topic === t.id); return `<button class="pttopic press ${F.topic === t.id ? 'on' : ''}" data-a="pt-pick" data-id="${t.id}" aria-pressed="${F.topic === t.id}"><span class="pti">${t.icon}</span><span class="ptn">${esc(t.name)}</span><span class="pts">${'★'.repeat(n)}<em>${'★'.repeat(3 - n)}</em>${busy ? ' · úloha' : p.school === t.id ? ' · škola' : ''}</span></button>`; }).join('')}</div>
-  ${F.m === 'task' ? `<div class="ptstep"><i>3</i>Cieľ v kvíze</div>
-  <div class="ptgoals">${goals.map(([n, d, h]) => `<button class="ptgoal ${F.stars === n ? 'on' : ''}" data-a="pt-stars" data-n="${n}"><span class="pgs">${'⭐'.repeat(n)}</span><b>${h}</b><small>${d}</small></button>`).join('')}</div>
-  <div class="ptstep"><i>4</i>Odmena</div>
-  <div class="ptcoins">${[5, 10, 15, 20].map(n => `<button class="${F.coins === n ? 'on' : ''}" data-a="pt-coins" data-n="${n}">${n} <span>☀️</span></button>`).join('')}</div>` : ''}
-  <div class="ptsum ${sel ? '' : 'empty'}">${sel ? (F.m === 'task' ? `<span class="pti">${sel.icon}</span><span><b>${esc(p.name)}</b> má získať <b>${'⭐'.repeat(F.stars)}</b> v téme <b>${esc(sel.name)}</b>. Odmena: <b>${F.coins} slniečok</b>.</span>` : `<span class="pti">${sel.icon}</span><span>V škole preberáte <b>${esc(sel.name)}</b>.</span>`) : '<span>👆 Najprv vyberte tému.</span>'}</div>
-  <button class="btn primary block ptgo" data-a="${F.m === 'task' ? 'pt-add' : 'sc-save'}" ${sel ? '' : 'disabled'}>${F.m === 'task' ? '➕ Zadať úlohu' : '📌 Uložiť ako učivo zo školy'}</button>
-  </section>
-  <section class="card pcard ptlist"><span class="eyebrow">📋 Zadané úlohy</span>${act.length ? act.map(t => { const T = TOPIC[t.topic]; const n = (p.topics[t.topic] || {}).stars || 0; return `<div class="ptrow ${t.done ? 'done' : ''}"><span class="pti">${T.icon}</span><span class="grow"><b>${esc(T.name)}</b><small>${t.done ? '✅ Splnené ' + fmtTime(t.done) : `Cieľ ${'⭐'.repeat(t.stars)} · teraz ${n ? '⭐'.repeat(n) : 'bez hviezd'}`} · +${t.coins} ☀️</small></span>${t.done ? '' : `<button class="chip" data-a="pt-del" data-id="${t.id}">Zrušiť</button>`}</div>`; }).join('') : '<p class="muted b" style="padding:6px 0;font-size:.88rem">Zatiaľ žiadne úlohy. Naraz môžu byť najviac 3 aktívne.</p>'}</section>`;
+  const F = PTF; const sc = p.school && TOPIC[p.school];
+  const all = (p.ptasks || []).filter(t => TOPIC[t.topic]); const act = all.filter(t => !t.done), done = all.filter(t => t.done).slice(0, 3);
+  const plusTag = '<span class="ptplus">⭐ Plus</span>';
+  if (!F.st) {
+    const row = t => { const T = TOPIC[t.topic]; const n = (p.topics[t.topic] || {}).stars || 0; return `<div class="ptrow ${t.done ? 'done' : ''}"><span class="pti">${T.icon}</span><span class="grow"><b>${esc(T.name)}</b><small>${t.done ? '✅ Splnené ' + fmtTime(t.done) : `Cieľ ${'⭐'.repeat(t.stars)} · má ${n ? '⭐'.repeat(n) : '0 hviezd'}`} · +${t.coins} ☀️</small></span>${t.done ? '' : `<button class="chip" data-a="pt-del" data-id="${t.id}">Zrušiť</button>`}</div>`; };
+    return `<section class="card pcard pthome"><div class="pthh"><b>Úlohy pre ${esc(p.name)}</b>${plusTag}</div>
+    <p class="ptlead">Vyberiete tému a odmenu. Úloha sa dieťaťu ukáže na domovskej obrazovke a slniečka dostane samo, keď ju splní.</p>
+    ${act.length ? act.map(row).join('') : '<div class="ptempty">📋 Zatiaľ žiadna úloha</div>'}
+    <button class="btn primary block ptgo" data-a="pt-new" data-m="task" ${act.length >= 3 ? 'disabled' : ''}>➕ Nová úloha s odmenou</button>${act.length >= 3 ? '<small class="ptnote">Naraz môžu byť najviac 3 úlohy.</small>' : ''}</section>
+    <section class="card pcard pthome"><div class="pthh"><b>📌 Učivo zo školy</b></div>
+    ${sc ? `<div class="ptcur"><span class="pti">${sc.icon}</span><span class="grow"><small>Teraz v škole</small><b>${esc(sc.name)}</b></span><button class="chip" data-a="sc-clear">Zrušiť</button></div>` : '<p class="ptlead">Povedzte Bystríkovi, čo sa práve učíte v škole. Bude to dieťaťu ponúkať ako prvé.</p>'}
+    <button class="btn block" data-a="pt-new" data-m="school">${sc ? 'Zmeniť tému' : 'Vybrať tému zo školy'}</button></section>
+    ${done.length ? `<section class="card pcard ptlist"><span class="eyebrow">Splnené</span>${done.map(row).join('')}</section>` : ''}`;
+  }
+  const task = F.m === 'task'; const steps = task ? 3 : 2; const st = Math.min(F.st, steps);
+  const head = `<div class="ptwh"><button class="iconbtn press" data-a="pt-back" aria-label="Späť">‹</button><div class="grow"><small>${task ? 'Nová úloha' : 'Učivo zo školy'} · krok ${st} z ${steps}</small><b>${st === 1 ? 'Ktorý predmet?' : st === 2 ? 'Ktorá téma?' : 'Cieľ a odmena'}</b></div><button class="chip" data-a="pt-cancel">Zrušiť</button></div><div class="ptbar"><i style="width:${st / steps * 100}%"></i></div>`;
+  let body = '';
+  if (st === 1) body = `<div class="ptsubs2">${['mat', 'sjl', 'prv'].map(k => { const n = SUBJECTS[k].topics.filter(t => t.g === p.grade).length; return `<button class="ptsub2 s-${k} press" data-a="pt-subj" data-s="${k}"><span class="pti">${SUBJECTS[k].icon || ''}</span><span class="grow"><b>${esc(SUBJECTS[k].name)}</b><small>${n} ${plural(n, 'téma', 'témy', 'tém')} pre ${p.grade}. ročník</small></span><span class="ptar">›</span></button>`; }).join('')}</div>`;
+  else if (st === 2) {
+    const ts = SUBJECTS[F.s].topics.filter(t => t.g === p.grade && !(typeof TOPIC_DUP !== 'undefined' && TOPIC_DUP.has(t.id)));
+    const pct = t => { const x = p.topics[t.id]; return x && x.total >= 5 ? Math.round(x.correct / x.total * 100) : null; };
+    const rec = ts.filter(t => pct(t) !== null && pct(t) < 70).slice(0, 3);
+    const item = t => { const n = (p.topics[t.id] || {}).stars || 0, q = pct(t); const busy = (p.ptasks || []).some(x => !x.done && x.topic === t.id); return `<button class="pttopic2 press" data-a="pt-pick" data-id="${t.id}"><span class="pti">${t.icon}</span><span class="grow"><b>${esc(t.name)}</b><small><span class="pts">${'★'.repeat(n)}<em>${'★'.repeat(3 - n)}</em></span>${q !== null ? ` · ${q} %` : ''}${busy ? ' · už je úloha' : p.school === t.id ? ' · v škole' : ''}</small></span><span class="ptar">›</span></button>`; };
+    body = `${rec.length ? `<span class="eyebrow">Odporúčame precvičiť</span><div class="pttl">${rec.map(item).join('')}</div><span class="eyebrow">Všetky témy</span>` : ''}<div class="pttl">${ts.map(item).join('')}</div>`;
+  } else {
+    const sel = TOPIC[F.topic]; const goals = [[1, 'Ľahké', 'aspoň 5 z 10'], [2, 'Stredné', 'aspoň 8 z 10'], [3, 'Na plný počet', '10 z 10']];
+    body = `<div class="ptcur pttop"><span class="pti">${sel.icon}</span><span class="grow"><small>${esc(SUBJECTS[sel.s].name)}</small><b>${esc(sel.name)}</b></span><button class="chip" data-a="pt-to" data-n="2">Zmeniť</button></div>
+    <span class="eyebrow">Koľko hviezd má získať v kvíze?</span><div class="ptgoals">${goals.map(([n, h, d]) => `<button class="ptgoal ${F.stars === n ? 'on' : ''}" data-a="pt-stars" data-n="${n}"><span class="pgs">${'⭐'.repeat(n)}</span><b>${h}</b><small>${d}</small></button>`).join('')}</div>
+    <span class="eyebrow">Odmena</span><div class="ptcoins">${[5, 10, 15, 20].map(n => `<button class="${F.coins === n ? 'on' : ''}" data-a="pt-coins" data-n="${n}">${n} <span>☀️</span></button>`).join('')}</div>
+    <div class="ptsum"><span class="pti">📋</span><span><b>${esc(p.name)}</b> získa <b>${'⭐'.repeat(F.stars)}</b> v téme <b>${esc(sel.name)}</b> a dostane <b>${F.coins} slniečok</b>.</span></div>
+    <button class="btn primary block ptgo" data-a="pt-add">✓ Zadať úlohu</button>`;
+  }
+  return `<section class="card pcard ptwiz">${head}${body}</section>`;
 }
