@@ -47,7 +47,7 @@ function render(dir) {
   app.innerHTML = VIEWS[UI.view](UI.params); document.documentElement.classList.toggle('xmas', XMAS()); document.documentElement.classList.toggle('adult', ['parent', 'pin', 'psetup', 'teacher', 'remote', 'plan'].includes(UI.view)); document.documentElement.classList.toggle('luna', UI.view === 'games');
   const v = app.querySelector('.view'); if (v && dir) v.classList.add('enter-' + dir);
   AFTER[UI.view] && AFTER[UI.view]();
-  applyRoom(); navPill(); document.documentElement.classList.toggle('advbg', ['advent', 'sky', 'skyc'].includes(UI.view)); setTimeout(scrollReveal, 80); if (CHG) setTimeout(chgStep, 260); if (nightOn() !== LASTNIGHT) applyTheme(true); pathFireworks(); try { buddySync(); } catch (e) { }
+  applyRoom(); navPill(); document.documentElement.classList.toggle('advbg', ['advent', 'sky', 'skyc', 'stars'].includes(UI.view)); setTimeout(scrollReveal, 80); if (CHG) setTimeout(chgStep, 260); if (nightOn() !== LASTNIGHT) applyTheme(true); pathFireworks(); try { buddySync(); } catch (e) { }
   if (!['quiz', 'cards', 'pexeso', 'match', 'sort', 'game', 'result', 'onboard'].includes(UI.view)) setTimeout(flushPending, 350);
 }
 let LASTCOINS = -1;

@@ -3487,6 +3487,40 @@ html.lite .lgop{animation:none}
 .rktq .gqgrid{gap:1px}
 .rktq .gqrow i{font-size:1rem;line-height:1.05}
 .rktq .gqh{margin-bottom:4px}
+/* Bonusové úlohy (14s-bonus.js) */
+.bnbox{position:relative;overflow:hidden;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(170deg,#FFF3D6,var(--paper) 60%)!important}
+.bnrays{position:absolute;left:50%;top:70px;width:520px;height:520px;margin:-260px 0 0 -260px;background:repeating-conic-gradient(rgba(255,190,60,.16) 0 10deg,transparent 10deg 20deg);animation:spin 20s linear infinite;pointer-events:none}
+.bntag{position:relative;font:900 .78rem var(--f-body);letter-spacing:.08em;color:#B45309;background:#FFE7A8;border-radius:999px;padding:4px 12px}
+.bnic{position:relative;font-size:4.2rem;line-height:1.1;animation:bob 2s ease-in-out infinite}
+.bnbox h2,.bnbox p,.bnbox .btn{position:relative}
+.pbview .ckhead,.slview .ckhead{flex:1}
+.pbletter{position:relative;background:#FFFDF6;border-radius:18px;padding:16px 16px 18px;box-shadow:0 2px 0 rgba(0,0,0,.05),0 14px 28px -14px rgba(80,50,10,.35);background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(120,150,200,.18) 27px 28px);transition:transform .7s cubic-bezier(.5,0,.8,.4),opacity .7s}
+.pbletter.fly{transform:translate(160px,-420px) rotate(25deg) scale(.4);opacity:0}
+.pbfrom{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.pbfrom .pbe{font-size:2.4rem}
+.pbfrom div{flex:1;display:flex;flex-direction:column}
+.pbfrom small{font-weight:800;color:var(--muted);font-size:.75rem}
+.pbfrom b{font:800 1.1rem var(--f-display)}
+.pbfrom .speak{position:static}
+.pbtxt{font:700 1.1rem/28px var(--f-body);margin:0;color:#2B2230}
+.pbstamp{position:absolute;right:12px;bottom:10px;font-size:1.5rem;border:2px dashed #E5484D;border-radius:6px;padding:2px 4px;transform:rotate(8deg);opacity:.85}
+.slview{background:linear-gradient(180deg,#1C1640,#2B2470)!important;color:#fff}
+.slq{font:800 1.05rem var(--f-display);text-align:center;margin:4px 0}
+.slbox{border-radius:24px;background:radial-gradient(circle at 70% 20%,#3B3290,#141036 70%);padding:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+.slsky{width:100%;aspect-ratio:1;display:block;overflow:visible}
+.slline{stroke:#FFE58A;stroke-width:1.1;stroke-linecap:round;filter:drop-shadow(0 0 1.5px #FFE58A);animation:slDraw .35s ease-out}
+.slsky.done .slline{stroke-width:1.5}
+@keyframes slDraw{from{stroke-dasharray:0 200}to{stroke-dasharray:200 0}}
+.slst{cursor:pointer}
+.slcore{fill:#fff;filter:drop-shadow(0 0 2px #fff)}
+.slst.on .slcore{fill:#FFE58A;filter:drop-shadow(0 0 3px #FFC93C)}
+.slst.nx .slcore{animation:slPulse 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes slPulse{50%{transform:scale(1.5)}}
+.sllab{font:800 4.2px var(--f-display);fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#141036;stroke-width:1.2px}
+.slst.on .sllab{fill:#FFE58A}
+.slst.shake{animation:shake .4s}
+.slsky.done{animation:slGlow 1.6s ease-out}
+@keyframes slGlow{0%{filter:none}40%{filter:drop-shadow(0 0 8px #FFE58A)}100%{filter:none}}
 </style>
 <svg width="0" height="0" style="position:absolute\" aria-hidden="true"><defs><radialGradient id="bfur" cx="34%" cy="24%" r="92%"><stop offset="0" stop-color="#E9B67C"/><stop offset=".38" stop-color="#C98949"/><stop offset=".78" stop-color="#975924"/><stop offset="1" stop-color="#673513"/></radialGradient><radialGradient id="bfur2" cx="36%" cy="26%" r="88%"><stop offset="0" stop-color="#E0A465"/><stop offset=".6" stop-color="#A86A33"/><stop offset="1" stop-color="#6A3A18"/></radialGradient><linearGradient id="b3shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#3A1E08" stop-opacity="0"/><stop offset="1" stop-color="#3A1E08" stop-opacity=".38"/></linearGradient><radialGradient id="b3gloss" cx="33%" cy="17%" r="30%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="b3rim" cx="50%" cy="45%" r="55%"><stop offset=".82" stop-color="#FFD9A8" stop-opacity="0"/><stop offset="1" stop-color="#FFD9A8" stop-opacity=".28"/></radialGradient><radialGradient id="bbelly" cx="50%" cy="28%" r="80%"><stop offset="0" stop-color="#FFF2DC"/><stop offset="1" stop-color="#D9AE80"/></radialGradient><radialGradient id="beye" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#6B4028"/><stop offset=".55" stop-color="#2E1A14"/><stop offset="1" stop-color="#1A0E0A"/></radialGradient><radialGradient id="bear" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#F7D6B4"/><stop offset="1" stop-color="#E3AE86"/></radialGradient><radialGradient id="bsnout" cx="42%" cy="30%" r="78%"><stop offset="0" stop-color="#FFF6E6"/><stop offset=".6" stop-color="#F1D4AB"/><stop offset="1" stop-color="#D2A878"/></radialGradient><radialGradient id="bcheek" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FF7F9A" stop-opacity=".8"/><stop offset="1" stop-color="#FF7F9A" stop-opacity="0"/></radialGradient><linearGradient id="bbow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FD3A5"/><stop offset="1" stop-color="#1F9D78"/></linearGradient><radialGradient id="cg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFF4B0"/><stop offset=".45" stop-color="#FFD23F"/><stop offset="1" stop-color="#E09A00"/></radialGradient><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE77A"/><stop offset="1" stop-color="#C77F00"/></linearGradient></defs><symbol id="coin" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="url(#cg2)"/><circle cx="20" cy="20" r="15.5" fill="url(#cg)" stroke="#B87400" stroke-width="1.2"/><g stroke="#C98200" stroke-width="2" stroke-linecap="round"><path d="M20 7.5v3.5M20 29v3.5M7.5 20h3.5M29 20h3.5M11.2 11.2l2.4 2.4M26.4 26.4l2.4 2.4M28.8 11.2l-2.4 2.4M13.6 26.4l-2.4 2.4"/></g><circle cx="20" cy="20" r="5.5" fill="#FFB800" stroke="#C98200" stroke-width="1.5"/><path d="M12 12.5a11 11 0 0 1 9-4.5" stroke="#FFFBE0" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/></symbol></svg>
 <div class="blobs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>

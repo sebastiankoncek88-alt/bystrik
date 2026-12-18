@@ -27,7 +27,7 @@ const KZ = {
 const KZ_NUMOBJ = ['⭐', '🍎', '🎈', '🦆'];
 function kzPlan(g) { const digits = '0123456789'.split(''), letters = 'SCOVZMLTA'.split(''), shapes = ['trojuholník', 'štvorec', 'kruh']; const pk = (a, n) => shuffle(a.slice()).slice(0, n); const set = g <= 1 ? [...pk(digits.filter(d => d !== '0'), 3), ...pk(letters, 2), ...pk(shapes, 1)] : g === 2 ? [...pk(digits, 2), ...pk(letters, 3), ...pk(shapes, 1)] : [...pk(digits, 2), ...pk(letters, 2), ...pk(shapes, 2)]; return shuffle(set); }
 let KZS = null;
-function startMagic() { const p = P(); KZS = { list: kzPlan(p.grade || 1), i: 0, miss: 0, strokes: [], ok: false }; sfx('whoosh'); go('magic', {}, 'u'); }
+function startMagic(bonus) { const p = P(); KZS = { list: kzPlan(p.grade || 1).slice(0, bonus ? 1 : 99), i: 0, miss: 0, strokes: [], ok: false }; sfx('whoosh'); go('magic', {}, 'u'); }
 const kzName = g => KZ[g].k === 'num' ? `číslicu ${g}` : KZ[g].closed ? g : `písmeno ${g}`;
 /* geometria: prevzorkovanie a porovnanie */
 function kzLen(pts) { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; }
@@ -74,6 +74,6 @@ ACT['kz-clear'] = () => { KZS.strokes = []; sfx('back'); render(null); };
 ACT['kz-check'] = () => { if (!KZS || KZS.ok) return; const g = KZS.list[KZS.i]; if (!KZS.strokes.length) return hint('Najprv nakresli kúzlo prstom.'); const r = kzCheck(g, KZS.strokes);
   if (r.ok) { KZS.ok = true; sfx('level'); buzz([20, 40, 20]); try { confetti(70, .45); } catch (e) { } render(null); setTimeout(() => ACT['kz-say'](), 300); return; }
   KZS.miss++; sfx('no'); buzz([20, 30, 20]); hint(r.why); KZS.strokes = []; const pad = $('#kzpad'); if (pad) { pad.classList.remove('ckbad'); void pad.offsetWidth; pad.classList.add('ckbad'); } setTimeout(() => render(null), 450); };
-ACT['kz-next'] = () => { KZS.i++; KZS.ok = false; KZS.strokes = []; KZS.said = 0; if (KZS.i >= KZS.list.length) { const p = P(); const before = p.xp; const xp = Math.max(15, 40 - KZS.miss * 3); gain(p, xp); logAct('magic', null, KZS.list.length, KZS.list.length + KZS.miss); touchStreak(p); checkBadges(p); save(); const mi = KZS.miss; KZS = null; go('result', { kind: 'magic', correct: null, total: null, miss: mi, xp, bonus: 0, before, after: p.xp, back: { v: 'games', p: {} } }, 'u'); return; } sfx('whoosh'); render(null); };
-ACT['quit-magic'] = () => { KZS = null; go('games', {}, 'b'); };
+ACT['kz-next'] = () => { KZS.i++; KZS.ok = false; KZS.strokes = []; KZS.said = 0; if (KZS.i >= KZS.list.length) { if (BONUS) { const m = KZS.miss; KZS = null; return bonusEnd(m); } const p = P(); const before = p.xp; const xp = Math.max(15, 40 - KZS.miss * 3); gain(p, xp); logAct('magic', null, KZS.list.length, KZS.list.length + KZS.miss); touchStreak(p); checkBadges(p); save(); const mi = KZS.miss; KZS = null; go('result', { kind: 'magic', correct: null, total: null, miss: mi, xp, bonus: 0, before, after: p.xp, back: { v: 'games', p: {} } }, 'u'); return; } sfx('whoosh'); render(null); };
+ACT['quit-magic'] = () => { KZS = null; if (BONUS) return bonusEnd(3); go('games', {}, 'b'); };
 ACT['magic'] = () => startMagic();

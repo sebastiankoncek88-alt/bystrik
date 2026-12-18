@@ -33,7 +33,7 @@ function dtClues(g) {
   for (const kind of plan) { let c = null; for (let i = 0; i < 20; i++) { const x = mk[kind](); if (ok(x.ans) && !out.some(y => y.q === x.q)) { c = x; break; } } if (!c) c = mk.tag(); c.ans.forEach(k => used.add(k)); out.push(c); }
   return out;
 }
-function startDetect() { const p = P(); DT = { clues: dtClues(p.grade || 1), i: 0, found: [], miss: 0, done: false }; sfx('whoosh'); go('detect', {}, 'u'); }
+function startDetect(bonus) { const p = P(); DT = { clues: dtClues(p.grade || 1).slice(0, bonus ? 2 : 99), i: 0, found: [], miss: 0, done: false }; sfx('whoosh'); go('detect', {}, 'u'); }
 const DT_PAW = on => `<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><g fill="${on ? '#E8562A' : '#D9CFC3'}"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><circle cx="6" cy="10" r="2.2"/><circle cx="10" cy="6.5" r="2.2"/><circle cx="14" cy="6.5" r="2.2"/><circle cx="18" cy="10" r="2.2"/></g></svg>`;
 function dtScene() {
   const bg = `<svg class="dtbg" viewBox="0 0 100 110" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="110" fill="#CFEBF8"/><path d="M0 40 C30 32 60 38 100 30 V110 H0Z" fill="#A6D86E"/><path d="M0 70 C40 62 70 70 100 64 V110 H0Z" fill="#8CC75A"/>
@@ -75,6 +75,6 @@ function dtPick(k, el) {
   } else { DT.miss++; sfx('no'); buzz([20, 30, 20]); el.classList.remove('miss'); void el.offsetWidth; el.classList.add('miss'); say(`To je ${o.n}. Počúvaj ešte raz: ${c.q}`); }
 }
 ACT['dt-say'] = () => { if (!DT || DT.done) return; const c = DT.clues[DT.i]; say(c.q); const q = $('#dtq'); if (q) { q.classList.remove('pulse'); void q.offsetWidth; q.classList.add('pulse'); } };
-ACT['quit-detect'] = () => { DT = null; go('games', {}, 'b'); };
+ACT['quit-detect'] = () => { DT = null; if (BONUS) return bonusEnd(3); go('games', {}, 'b'); };
 ACT['detect'] = () => startDetect();
-ACT['dt-end'] = () => { const p = P(); const before = p.xp; const xp = Math.max(15, 40 - DT.miss * 4); gain(p, xp); logAct('detect', null, DT.clues.length, DT.clues.length + DT.miss); touchStreak(p); checkBadges(p); save(); const mi = DT.miss; DT = null; go('result', { kind: 'detect', correct: 5, total: 5 + mi, miss: mi, xp, bonus: 0, before, after: p.xp, back: { v: 'games', p: {} } }, 'u'); };
+ACT['dt-end'] = () => { if (BONUS) { const m = DT.miss; DT = null; return bonusEnd(m); } const p = P(); const before = p.xp; const xp = Math.max(15, 40 - DT.miss * 4); gain(p, xp); logAct('detect', null, DT.clues.length, DT.clues.length + DT.miss); touchStreak(p); checkBadges(p); save(); const mi = DT.miss; DT = null; go('result', { kind: 'detect', correct: 5, total: 5 + mi, miss: mi, xp, bonus: 0, before, after: p.xp, back: { v: 'games', p: {} } }, 'u'); };
