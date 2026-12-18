@@ -551,7 +551,7 @@ Pravidlá: všetko po slovensky, jednoducho a primerane veku. summary má 3 až 
     NOTE = { busy: false, err: '', preview: '' }; if (UI.view === 'notes') render(null); sfx('level'); confetti(120); say('Hotovo! Tvoje poznámky som zhrnul do bodov a pripravil som ti kvíz.');
   } catch (e) { fail(e && e.code === 'ai_limit' ? AIL_MSG : e && e.code === 'rate_limited' ? 'Bystrík si musí chvíľu oddýchnuť. Skús to o pár minút.' : e && e.code === 'not_granted' ? 'Bystrík nemá povolenie. Popros rodičov.' : 'Poznámky sa nepodarilo spracovať. Skús to znova.' + noteErrInfo(e)); }
 }
-let PAREA = 'all';
+let SGOPEN = false;
 /* Témy dňa: každý deň 3 iné témy (z každého predmetu jedna), za správne odpovede dvojnásobné body */
 /* Čo už dieťa pozná: témy, ktoré mu idú (≥60 %), témy z obdobia školského roka (podľa poradia v osnove) a učivo z nižšieho ročníka.
    Príliš ťažké témy (pod 45 % po 5+ odpovediach) sa do bežného výberu nedávajú. */
@@ -584,29 +584,21 @@ function knownTopics(p, s) {
 }
 function dayTopics(p) { return ['mat', 'sjl', 'prv'].map(k => { const ids = knownTopics(p, k); const ts = ids.map(id => TOPIC[id]).filter(Boolean); return ts.length ? dayShuffle(ts, 'td-' + k + p.grade)[0].id : null; }).filter(Boolean); }
 const isDayTopic = (p, id) => dayTopics(p).includes(id);
-function dayTopicsCard(p) { const ids = dayTopics(p); if (!ids.length) return ''; return `<section class="card daytop"><div class="sec"><h2>🌟 Témy dňa</h2><span class="eyebrow">zajtra iné</span></div><p class="muted b" style="font-size:.84rem;margin:0 0 8px">Dnes za ne dostaneš dvojnásobné body. Každý deň sú aj nové otázky.</p><div class="dtlist">${ids.map(id => { const t = TOPIC[id]; return `<button class="card dt press" data-a="topic" data-id="${id}"><span class="ti" style="background:var(--c-${t.s}-soft)">${t.icon}</span><b>${t.name}</b><small>${SUBJECTS[t.s].name} · ×2</small></button>`; }).join('')}</div></section>`; }
 /* Medový úľ: témy ako plásty, hviezdy = med */
-function hiveHTML(list, p, s, m, dts) {
+function hiveHTML(list, p, s, m, dts, nxAll) {
   const rows = []; let i = 0, wide = true; while (i < list.length) { const n = wide ? 3 : 2; rows.push(list.slice(i, i + n)); i += n; wide = !wide; }
-  let k = 0; const nx = (list.find(t => ((p.topics[t.id] || {}).stars || 0) < 3 && modeOk(t, m)) || {}).id;
+  let k = 0; const nx = nxAll !== undefined ? nxAll : (list.find(t => ((p.topics[t.id] || {}).stars || 0) < 3 && modeOk(t, m)) || {}).id;
   return `<section class="hive" aria-label="Témy ako plásty v úli"><span class="bee b1" aria-hidden="true">🐝</span><span class="bee b2" aria-hidden="true">🐝</span>${rows.map(r => `<div class="hrow">${r.map(t => { const st = p.topics[t.id] || {}; const n = st.stars || 0; const ok = modeOk(t, m); const j = k++;
     return `<button class="hcell press ${n >= 3 ? 'full' : ''} ${ok ? '' : 'na'} ${dts.includes(t.id) ? 'day' : ''} ${t.id === nx ? 'next' : ''} ${advDayOf(p, t.id) ? 'xadv' : ''}" data-a="topic" data-id="${t.id}" style="--h:${[0, 34, 64, 100][n]}%;animation-delay:${j * 40}ms" aria-label="${esc(t.name)}, ${n} z 3 hviezd${dts.includes(t.id) ? ', téma dňa' : ''}"><span class="hin"><span class="honey"></span><span class="hi">${t.icon}</span><span class="hn">${esc(t.name)}</span><span class="hs">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span></span>${dts.includes(t.id) ? '<span class="hday">×2</span>' : ''}${t.id === nx ? '<span class="hnext">🐝 Tu!</span>' : ''}${advDayOf(p, t.id) ? '<span class="hxadv">🎄</span>' : ''}</button>`; }).join('')}</div>`).join('')}</section>`;
-}
-function hiveBear(p, ts) {
-  const full = ts.filter(t => (p.topics[t.id] || {}).stars >= 3).length, stars = ts.reduce((a, t) => a + ((p.topics[t.id] || {}).stars || 0), 0);
-  const msg = full >= ts.length && ts.length ? 'Celý úľ je plný medu! Si úžasný včelár. 🏆' : full ? `Už ${full} ${plural(full, 'plný plást', 'plné plásty', 'plných plástov')}! Mňam, ďalší?` : stars ? 'Med už tečie! Získaj 3 hviezdy a plást bude plný.' : 'Ťukni na plást a naplň ho medom. Každá hviezda pridá med!';
-  return `<section class="card hivebear"><span class="hbb">${bearSvg('')}</span><div class="grow"><b>${full} / ${ts.length} plných plástov</b><span class="pbar"><i style="width:${ts.length ? stars / (ts.length * 3) * 100 : 0}%"></i></span><small>${msg}</small></div></section>`;
 }
 VIEWS.subject = ({ s, g }) => {
   const p = P(); g = g || p.grade; const S = SUBJECTS[s]; const m = p.mode[s] || 'quiz';
   const dts = dayTopics({ ...P(), grade: g }); const ts = S.topics.filter(t => t.g === g).map(t => ({ ...t, s })).sort((a, b) => dts.includes(b.id) - dts.includes(a.id));
+  const groups = (s === 'prv' ? areasFor(g).map(k => [k, ts.filter(t => areaOf(t, g) === k)]) : [[null, ts]]).filter(([, list]) => list.length); const nx = (groups.flatMap(([, l]) => l).find(t => ((p.topics[t.id] || {}).stars || 0) < 3 && modeOk(t, m)) || {}).id || null;
   return `${topbar('learn-back')}<main class="view"><section class="subhead s-${s}"><span class="shbig" aria-hidden="true">${s === 'mat' ? '1+2' : s === 'sjl' ? 'Aa' : '🌍'}</span><h1>${S.name}</h1><div class="shst"><span><b>${ts.filter(t => (p.topics[t.id] || {}).stars >= 3).length}</b> zvládnutých</span><span><b>${ts.reduce((a, t) => a + ((p.topics[t.id] || {}).stars || 0), 0)}</b> hviezd</span><span>${g}. ročník</span></div></section>
-  ${s !== 'mat' ? `<button class="card readcard press" data-a="nav" data-v="reads"><span class="ic">📖</span><span><b>Čítanka</b><span class="b" style="font-size:.9rem">Prečítaj príbeh nahlas, nahraj sa a odpovedz na otázky</span></span></button>` : ''}
-  <span class="eyebrow">Vyber tému</span><p class="muted b" style="font-size:.82rem;margin:-4px 0 0">🎁 Keď tému prvýkrát zvládneš na plný počet, dostaneš odmenu: oblečenie, slniečka alebo ×2 slniečka.</p>
-  <div class="chips">${[1, 2, 3, 4].map(x => `<button class="chip ${x === g ? 'on' : ''}" data-a="grade-chip" data-g="${x}" data-s="${s}">${x}. ročník</button>`).join('')}</div>
-  <div class="hivetog" role="radiogroup" aria-label="Zobrazenie tém"><button class="${p.hive !== 0 ? 'on' : ''}" data-a="hive" data-v="hive" role="radio" aria-checked="${p.hive !== 0}">🍯 Úľ</button><button class="${p.hive === 0 ? 'on' : ''}" data-a="hive" data-v="list" role="radio" aria-checked="${p.hive === 0}">☰ Zoznam</button></div>
-  ${s === 'prv' ? `<div class="chips">${[['all', '✨ Všetko'], ...areasFor(g).map(k => [k, AREA_DEF[k].i + ' ' + AREA_DEF[k].n])].map(([k, n]) => `<button class="chip ${PAREA === k ? 'on' : ''}" data-a="parea" data-k="${k}">${n}</button>`).join('')}</div>` : ''}
-  ${p.hive !== 0 ? hiveBear(p, ts) : ''}${(s === 'prv' ? areasFor(g).filter(k => PAREA === 'all' || PAREA === k || !areasFor(g).includes(PAREA)).map(k => [k, ts.filter(t => areaOf(t, g) === k)]) : [[null, ts]]).filter(([, list]) => list.length).map(([k, list]) => `${k ? `<div class="areahead a-${k}"><span>${AREA_DEF[k].i}</span>${AREA_DEF[k].n}</div>` : ''}${p.hive !== 0 ? hiveHTML(list, p, s, m, dts) : ''}<div class="topics" ${p.hive !== 0 ? 'hidden' : ''}>${list.map((t, i) => { const st = p.topics[t.id]; const ok = modeOk(t, m); return `<button class="card topic press ${ok ? '' : 'na'}" data-a="topic" data-id="${t.id}" style="animation:popUp .4s ${i * 45}ms backwards"><span class="ti" style="background:var(--c-${s}-soft)">${t.icon}</span><span class="tn">${t.name}${dts.includes(t.id) ? ' <em class="tday">🌟 dnes ×2</em>' : ''}<small>${ok ? (st && st.total ? `${Math.round(st.correct / st.total * 100)} % správne` : 'Ešte nevyskúšané') : `${MODES[m].n} tu nie je, vyber iný spôsob`}</small></span>${starStr(st?.stars || 0)}${ok ? '<span class="go">Hrať</span>' : ''}</button>`; }).join('')}</div>`).join('')}</main>${nav('learn')}`;
+  ${g !== p.grade || SGOPEN ? `<div class="chips">${[1, 2, 3, 4].map(x => `<button class="chip ${x === g ? 'on' : ''}" data-a="grade-chip" data-g="${x}" data-s="${s}">${x}. ročník</button>`).join('')}</div>` : ''}
+  ${groups.map(([k, list]) => `${k ? `<div class="areahead a-${k}"><span>${AREA_DEF[k].i}</span>${AREA_DEF[k].n}</div>` : ''}${hiveHTML(list, p, s, m, dts, nx)}`).join('')}
+  ${g === p.grade && !SGOPEN ? `<button class="sgmore press" data-a="sg-open">Iný ročník</button>` : ''}</main>${nav('learn')}`;
 };
 function topicSheet(id) {
   const t = TOPIC[id]; if (!t) return; const p = P(); const st = p.topics[id] || {}; closeSheet(); sfx('whoosh');
@@ -667,11 +659,6 @@ function goPlan(p) {
 function goCard(p) {
   const g = goPlan(p); const done = p.goDone === today();
   return `<button class="card gocard press" data-a="go-start"><span class="goplay">▶</span><span class="grow"><span class="eyebrow">${done ? 'Ešte jedno kolo?' : 'Asi 5 minút'}</span><b>Pokračuj</b><small>${g.t}<br>${g.d}</small></span><span class="goe">${g.e}</span></button>`;
-}
-function reviewCard(p) {
-  const n = reviewDue(p).length; const all = (p.review || []).length; if (!n && !all) return '';
-  if (!n) { const next = Math.min(...p.review.map(x => x.due)); const d = Math.max(1, Math.round((next - dayStart(0)) / DAYMS)); return `<div class="card revcard off"><span class="ic">🧠</span><span><b>Opakovanie</b><span class="b" style="font-size:.9rem">Dnes nič. Ďalšie otázky sa vrátia ${d === 1 ? 'zajtra' : 'o ' + d + ' ' + plural(d, 'deň', 'dni', 'dní')}.</span></span></div>`; }
-  return `<button class="card revcard press" data-a="review"><span class="ic">🧠</span><span><b>Opakovanie: ${n} ${plural(n, 'otázka', 'otázky', 'otázok')}</b><span class="b" style="font-size:.9rem">Vrátili sa otázky, ktoré sa ti minule nepodarili. Skús ich znova!</span></span><em>${n}</em></button>`;
 }
 function nextQ() {
   if (Q.fixed) { const it = Q.fixed[Q.i % Q.fixed.length]; Q.cur = { text: it.text, html: it.html || '', speak: it.speak || it.text, answer: it.answer, full: it.full || '', ex: it.ex || '', options: shuffle(it.options.slice()), key: it.k, topic: it.id, s: it.s || 'mat' }; Q.answered = false; Q.input = ''; return; }
