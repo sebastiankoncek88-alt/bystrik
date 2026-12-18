@@ -1,3 +1,4 @@
+const ICO_BACK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 /* --- Bystríkova hvezdáreň: správne odpovede = hviezdy, dieťa ich spája do vlastných súhvezdí --- */
 const SKY_TPL = {
   5: [[[10, 60], [30, 20], [60, 10], [90, 30], [70, 72]], [[10, 30], [40, 8], [72, 28], [62, 72], [20, 70]]],
@@ -90,5 +91,5 @@ ACT['sky-name'] = d => { SKC.name = d.n; sfx('tap'); render(null); };
 ACT['sky-more'] = () => { SKC.names = skyNames(TOPIC[SKC.id]); SKC.name = SKC.names[0]; sfx('pop'); render(null); };
 ACT['sky-done'] = () => { const p = P(); if (!SKC || !skyLinked(SKC.pts.length, SKC.links)) return; skyOf(p)[SKC.id] = { n: SKC.name || SKC.names[0], l: SKC.links, t: Date.now() }; p.coins = (p.coins || 0) + 5; save(); SKYFRESH = SKC.id; SKC = null; go('sky', {}, 'b'); };
 ACT['sky-tip'] = d => { const p = P(); const s = skyOf(p)[d.id]; if (!s) return; sfx('star'); hint(`${s.n} – súhvezdie z témy ${TOPIC[d.id].name}.`); };
-ACT['sky-rev'] = d => startWater(d.id, { v: 'sky', p: {} });
+ACT['sky-rev'] = d => startQuiz([d.id], 'quiz', { v: 'sky', p: {} });
 function skyCardMe(p) { const D = skyData(p); const blink = D.done.filter(x => x.rev).length; return `<button class="card gcard skme press" data-a="nav" data-v="sky"><span class="gmini skmini"><svg width="96" height="38" viewBox="0 0 96 38" aria-hidden="true"><line x1="12" y1="28" x2="34" y2="10" stroke="#FCD86F" stroke-width="2"/><line x1="34" y1="10" x2="58" y2="20" stroke="#FCD86F" stroke-width="2"/><line x1="58" y1="20" x2="84" y2="8" stroke="#FCD86F" stroke-width="2"/>${[[12, 28], [34, 10], [58, 20], [84, 8], [76, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#FCD86F" opacity=".3"/><circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/>`).join('')}</svg></span><span class="gtx"><b>Hvezdáreň</b><small>${D.wait.length ? `${D.wait.length} ${plural(D.wait.length, 'súhvezdie čaká', 'súhvezdia čakajú', 'súhvezdí čaká')} na spojenie` : blink ? `${blink} ${plural(blink, 'súhvezdie bliká', 'súhvezdia blikajú', 'súhvezdí bliká')}` : `${D.total} ${plural(D.total, 'hviezda', 'hviezdy', 'hviezd')} na oblohe`}</small></span>${D.wait.length + blink ? `<em>${D.wait.length + blink}</em>` : ''}</button>`; }
