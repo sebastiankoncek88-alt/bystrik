@@ -457,7 +457,7 @@ Pravidlá: všetko po slovensky, jednoducho a primerane veku. summary má 3 až 
     const n = { id: Date.now().toString(36), t: Date.now(), title: String(r.title || 'Moje poznámky').slice(0, 40), summary, qs };
     p.notes = [n, ...(p.notes || [])].slice(0, 10); noteTopic(n); p.stats.chat++; save();
     NOTE = { busy: false, err: '', preview: '' }; if (UI.view === 'notes') render(null); sfx('level'); confetti(120); say('Hotovo! Tvoje poznámky som zhrnul do bodov a pripravil som ti kvíz.');
-  } catch (e) { fail(e && e.code === 'ai_limit' ? AIL_MSG : e && e.code === 'rate_limited' ? 'Bystrík si musí chvíľu oddýchnuť. Skús to o pár minút.' : e && e.code === 'not_granted' ? 'Bystrík nemá povolenie. Popros rodičov.' : 'Poznámky sa nepodarilo spracovať. Skús to znova.' + noteErrInfo(e)); }
+  } catch (e) { fail(e && e.code === 'ai_limit' ? AIL_MSG : e && (e.code === 'rate_limited' || e.code === 'quota_zero') ? 'Bystrík AI teraz nefunguje. Skús to neskôr alebo povedz rodičovi.' : e && e.code === 'not_granted' ? 'Bystrík nemá povolenie. Popros rodičov.' : 'Poznámky sa nepodarilo spracovať. Skús to znova.' + noteErrInfo(e)); }
 }
 let SGOPEN = false;
 /* Témy dňa: každý deň 3 iné témy (z každého predmetu jedna), za správne odpovede dvojnásobné body */
@@ -682,7 +682,7 @@ async function explainQ() {
   if (!sample) { $('#extext').textContent = 'Bystrík teraz nemôže odpovedať. Chat funguje, keď je apka otvorená v Claude alebo keď rodič zadá AI kľúč v rodičovskom účte.'; return; }
   const p = P(); const prompt = `${tutorIntro(p)}\n\nDieťa práve odpovedalo nesprávne na úlohu z predmetu ${SUBJECTS[q.s].name}.\nÚloha: ${q.text}${q.speak && q.speak !== q.text ? ' (' + q.speak + ')' : ''}\nSprávna odpoveď: ${q.full || q.answer}\nDoplňujúce vysvetlenie: ${q.ex || '-'}\n\nVysvetli dieťaťu krátko (3–4 vety) a jednoducho, prečo je správna odpoveď práve táto a ako na to nabudúce príde. Povzbuď ho.`;
   try { p.stats.chat++; await sample(prompt, { cache: false, onText: ({ text }) => { const e = $('#extext'); if (e) e.textContent = text; } }); save(); }
-  catch (e) { const el = $('#extext'); if (el) el.textContent = e && e.code === 'ai_limit' ? AIL_MSG : e && e.code === 'rate_limited' ? 'Bystrík si musí chvíľu oddýchnuť. Skús to o chvíľu.' : 'Teraz sa to nepodarilo. Skús to neskôr.'; }
+  catch (e) { const el = $('#extext'); if (el) el.textContent = e && e.code === 'ai_limit' ? AIL_MSG : e && (e.code === 'rate_limited' || e.code === 'quota_zero') ? 'Bystrík AI teraz nefunguje. Skús to neskôr.' : 'Teraz sa to nepodarilo. Skús to neskôr.'; }
 }
 
 /* --- diktát --- */
@@ -1228,7 +1228,7 @@ async function askBot(q) {
   const msgs = [{ role: 'user', content: tutorIntro(p) + '\n\nZačni rozhovor.' }, { role: 'assistant', content: `Ahoj ${p.name}! Som Bystrík. Na čo sa chceš opýtať?` }];
   hist.forEach(m => { if (m.t) msgs.push({ role: m.r === 'me' ? 'user' : 'assistant', content: m.t }); });
   try { p.stats.chat++; checkBadges(p); save(); const res = await sample(msgs, { cache: false, max: 400, effort: "low", onText: ({ text }) => { CHAT.msgs[CHAT.msgs.length - 1].t = text; const e = $('#lastbot'); if (e) e.textContent = text; } }); finish(res.text); }
-  catch (e) { finish(e && e.code === 'ai_limit' ? AIL_MSG : e && e.code === 'rate_limited' ? 'Musím si chvíľu oddýchnuť. Skús to o pár minút. 🧸' : e && e.code === 'not_granted' ? 'Chat nie je povolený. Popros rodičov, nech ho povolia.' : (e && e.text) || 'Niečo sa pokazilo. Skús to znova.'); }
+  catch (e) { finish(e && e.code === 'ai_limit' ? AIL_MSG : e && e.code === 'quota_zero' ? 'Teraz ti neviem odpovedať. Povedz rodičovi, nech skontroluje Bystríka AI v nastaveniach. 🧸' : e && e.code === 'rate_limited' ? 'Veľa detí sa teraz pýta naraz. Skús to o minútku. 🧸' : e && e.code === 'not_granted' ? 'Chat nie je povolený. Popros rodičov, nech ho povolia.' : (e && e.text) || 'Niečo sa pokazilo. Skús to znova.'); }
 }
 
 /* --- kalkulačka --- */

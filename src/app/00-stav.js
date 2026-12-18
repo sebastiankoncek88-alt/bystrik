@@ -113,9 +113,12 @@ function geminiSample(key) {
       if (!res.ok) {
         let msg = ''; try { msg = (await res.json()).error.message || ''; } catch (e) { }
         if (/api key|API_KEY/i.test(msg) || res.status === 401) throw { code: 'not_granted', message: msg };
-        lastErr = { code: res.status === 429 ? 'rate_limited' : 'api_error', message: msg || 'HTTP ' + res.status };
-        if (res.status === 404 || res.status === 429 || res.status === 403 || res.status >= 500) continue;
-        throw lastErr;
+        const q0 = res.status === 429 && /limit: ?0\b|billing|free_tier|FreeTier/i.test(msg);
+        const err = { code: res.status === 429 ? (q0 ? 'quota_zero' : 'rate_limited') : 'api_error', message: msg || 'HTTP ' + res.status };
+        if (!lastErr || err.code !== 'api_error' || lastErr.code === 'api_error') lastErr = err;
+        /* krátke preťaženie: raz počkať a skúsiť ten istý model znova */
+        if (res.status === 429 && !q0 && !body._retried) { const ra = +(res.headers.get('retry-after') || 0); const m2 = /retry in ([\d.]+)s/i.exec(msg); const w = Math.min(8, ra || (m2 ? +m2[1] : 2)); if (w <= 8) { body._retried = 1; await new Promise(r => setTimeout(r, w * 1000)); try { const r2 = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ contents: body.contents, generationConfig: body.generationConfig }) }); if (r2.ok) { res = r2; } } catch (e) { } } }
+        if (!res.ok) { try { DATA.aiErr = { t: Date.now(), m: String(msg || res.status).slice(0, 300) }; } catch (e) { } if (res.status === 404 || res.status === 429 || res.status === 403 || res.status >= 500) continue; throw lastErr; }
       }
       const j = await res.json(); GEM_OK = model; try { LAST_USAGE = (j.usageMetadata && j.usageMetadata.totalTokenCount) || null; } catch (e) { }
       const c = (j.candidates || [])[0];
