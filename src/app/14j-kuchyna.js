@@ -53,9 +53,9 @@ AFTER.cook = () => { const s = ckCur(); if (s && s.t === 'fin' && s.f !== 'mix' 
 function ckPrep() { const s = ckCur(); if (s && s.t === 'tap' && s.have) CK.bowl = Array(s.have).fill(s.ing[0]); }
 function ckNext(ok = true) { if (ok) { sfx('ok'); buzz(15); } CK.i++; CK.bowl = CK.bowl.slice(-8); CK.tap = 0; CK.sc = []; CK.ord = []; ckPrep(); render(null); setTimeout(ckSay, 350); }
 function ckBad(msg, el) { CK.miss++; sfx('no'); buzz([20, 30, 20]); if (el) { el.classList.remove('ckbad'); void el.offsetWidth; el.classList.add('ckbad'); } hint(msg); }
-ACT['cook'] = d => { CK_BACK = d && d.from === 'games' ? 'games' : 'kutik'; startCook(); };
+ACT['cook'] = d => { CK_BACK = 'games'; startCook(); };
 ACT['ck-say'] = () => ckSay();
-let CK_BACK = 'kutik';
+let CK_BACK = 'games';
 ACT['quit-cook'] = () => { CK = null; go(CK_BACK, {}, 'b'); };
 ACT['ck-add'] = (d, el) => { const s = ckCur(); if (CK.tap >= 15) return; CK.tap++; CK.bowl.push(s.ing[0]); sfx('pop'); const pile = $('.ckpile'); if (pile) { pile.innerHTML = CK.bowl.join(''); pile.classList.remove('drop'); void pile.offsetWidth; pile.classList.add('drop'); } const u = $('[data-a="ck-undo"]'); if (u) u.disabled = false; };
 ACT['ck-undo'] = () => { if (!CK.tap) return; CK.tap--; CK.bowl.pop(); sfx('tap'); render(null); };
@@ -72,4 +72,4 @@ ACT['ck-fin'] = (d, el) => {
   hint(CK.fin === 2 ? 'Dokonale upečené!' : CK.fin === 1 ? 'Trošku bledé, ale chutné.' : 'Trošku pripálené, ale Bystrík to zje!'); sfx(CK.fin === 2 ? 'level' : 'ok'); if (CK.fin === 2) try { confetti(100, .4); } catch (e) { }
   render(null);
 };
-ACT['ck-end'] = () => { const p = P(); const b = bearInit(p); b.fed = Date.now(); b.care = Date.now(); b.asleep = false; try { bearLoveUp(p, 1); } catch (e) { } const before = p.xp; const xp = Math.max(20, 45 - CK.miss * 4) + (CK.fin === 2 ? 5 : 0); gain(p, xp); logAct('cook', null, CK.st.length, CK.st.length + CK.miss); touchStreak(p); checkBadges(p); save(); sfx('yum'); const rc = CK.rc, mi = CK.miss; CK = null; go('result', { kind: 'cook', dish: rc.e + ' ' + rc.n, correct: null, total: null, miss: mi, xp, bonus: 0, before, after: p.xp, back: { v: 'kutik', p: {} } }, 'u'); };
+ACT['ck-end'] = () => { const p = P(); const before = p.xp; const xp = Math.max(20, 45 - CK.miss * 4) + (CK.fin === 2 ? 5 : 0); gain(p, xp); logAct('cook', null, CK.st.length, CK.st.length + CK.miss); touchStreak(p); checkBadges(p); save(); sfx('yum'); const rc = CK.rc, mi = CK.miss; CK = null; go('result', { kind: 'cook', dish: rc.e + ' ' + rc.n, correct: null, total: null, miss: mi, xp, bonus: 0, before, after: p.xp, back: { v: 'games', p: {} } }, 'u'); };

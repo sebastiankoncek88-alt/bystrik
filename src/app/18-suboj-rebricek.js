@@ -133,7 +133,7 @@ VIEWS.board0 = () => {
 AFTER.board = () => { lbFresh(); clearInterval(LBTIMER); LBTIMER = setInterval(() => { if (UI.view !== 'board') { clearInterval(LBTIMER); return; } if (!document.hidden) lbLoad(); }, 30000); };
 AFTER.duel = () => { if (FR_ON()) frFresh(20000); };
 const _afterLearn = AFTER.learn; AFTER.learn = () => { _afterLearn && _afterLearn(); lbFresh(); };
-const _afterHome = AFTER.home; AFTER.home = () => { _afterHome && _afterHome(); lbFresh(); bearIdleStart(); if (FR_ON()) { frFresh(60000); inboxStart(); } };
+const _afterHome = AFTER.home; AFTER.home = () => { _afterHome && _afterHome(); lbFresh(); if (FR_ON()) { frFresh(60000); inboxStart(); } };
 function duelCreate() { const p = P(); if (D) duelClose(); D = { st: 'wait', host: true, code: String(R(1000, 9999)), me: String(p.name).slice(0, 14), id: Math.random().toString(36).slice(2, 10) }; D.ws = duelWs(D.code, duelMsg); return D.code; }
 function duelJoin(code) { const p = P(); if (D) duelClose(); D = { st: 'joining', host: false, code, me: String(p.name).slice(0, 14), id: Math.random().toString(36).slice(2, 10) }; D.ws = duelWs(code, duelMsg, () => { const hi = () => D && D.ws && D.ws.say('join', { id: D.id, name: D.me }); hi(); D.tick = setInterval(hi, 1000); }); D.to = setTimeout(() => { if (D && D.st === 'joining') { duelClose(); D = { st: 'lobby', err: 'Súboj s týmto kódom sa nenašiel. Skontroluj kód.' }; if (UI.view === 'duel') render(null); } }, 15000); }
 

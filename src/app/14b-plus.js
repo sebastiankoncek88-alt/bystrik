@@ -198,7 +198,7 @@ try { if (/[?&]plus=ok/.test(location.search)) { history.replaceState(null, '', 
 setTimeout(() => { if (AUTH) plusLoad(); }, 2500);
 
 /* výber verzie po prihlásení rodiča (raz): Zadarmo alebo Plus */
-const PLAN_FREE = ['Všetko učivo pre 1.–4. ročník', 'Všetky hry v lunaparku', 'Šatník, obchod a Bystríkov domček', 'Rebríček a priatelia', 'Rodič: týždenný graf a pravidlá pre dieťa'];
+const PLAN_FREE = ['Všetko učivo pre 1.–4. ročník', 'Všetky hry v lunaparku', 'Šatník, obchod a izba', 'Rebríček a priatelia', 'Rodič: týždenný graf a pravidlá pre dieťa'];
 const PLAN_PLUS = ['📖 Čítanka s nahrávaním', '📋 Úlohy pre dieťa a učivo zo školy', '📊 Podrobný prehľad a história', '⚔️ Súboj s kamarátom a 🎧 Diktát', '📸 Moje poznámky a 🖨️ pracovné listy', '⏰ Pripomienka a 📤 týždenný report', `👨‍👩‍👧‍👦 Až ${PLUS_KIDS} detí`, '🧸 AI Bystrík bez kľúča (čoskoro)'];
 VIEWS.plan = () => `<main class="view nonav planv"><div class="planhead">${bearSvg('cheer')}<h1>Vyberte si Bystríka</h1><p class="muted b">Kedykoľvek to zmeníte v rodičovskom účte.</p></div>
 <section class="card plancard free"><div class="plt"><b>Zadarmo</b><span class="plp">0 €</span></div><ul>${PLAN_FREE.map(x => `<li>${x}</li>`).join('')}</ul><button class="btn block" data-a="plan-free">Pokračovať zadarmo</button></section>

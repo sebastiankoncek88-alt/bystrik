@@ -13,7 +13,7 @@ VIEWS.learn = () => {
   const p = P();
   const card = k => { const ts = SUBJECTS[k].topics.filter(t => t.g === p.grade); const st = ts.reduce((a, t) => a + (p.topics[t.id]?.stars || 0), 0); const max = ts.length * 3; const big = { mat: '1+2', sjl: 'Aa', prv: '🌍' }[k]; const ms = ts.filter(t => (p.topics[t.id] || {}).stars >= 3).length; return `<button class="card lsubj ${k} press" data-a="subject" data-s="${k}"><span class="big">${big}</span><span class="lt"><b>${SUBJECTS[k].name}</b><span class="pbar"><i style="width:${max ? st / max * 100 : 0}%"></i></span><small>${k === 'prv' ? (p.grade <= 2 ? 'Prvouka, angličtina, etika' : 'Prírodoveda, vlastiveda, angličtina') : `${ms} z ${ts.length} tém zvládnutých`}</small></span><span class="lchev" aria-hidden="true">›</span></button>`; };
   const more = [['reads', '📖', 'Čítanka', '#E3F0FF'], ['write', '✍️', p.grade <= 1 ? 'Čiary' : 'Písanie', '#FFE3EC'], ['dict', '✏️', 'Diktát', '#E5F4EC'], ['notes', '📷', 'Poznámky', '#FFF2C7'], ['chat', '✨', 'Bystrík AI', '#EFE6FF']];
-  return `<main class="view pop-in notop"><div class="lhead"><h1 style="font-size:2rem">Učenie</h1><span class="lgrade">${p.grade}. ročník</span></div>${segTabs('learn')}${learnGo(p)}${card('mat')}${card('sjl')}${card('prv')}
+  return `${topbar()}<main class="view pop-in"><div class="lhead"><h1 style="font-size:2rem">Učenie</h1><span class="lgrade">${p.grade}. ročník</span></div>${segTabs('learn')}${learnGo(p)}${card('mat')}${card('sjl')}${card('prv')}
   <div class="lmore"><span class="lqh">Ďalšie</span><div class="lmrow">${more.map(([v, i, n, bg]) => `<button class="lm press" data-a="nav" data-v="${v}"><span style="background:${bg}">${i}</span>${n}</button>`).join('')}</div></div></main>${nav('learn')}`;
 };
 /* --- obchod --- */

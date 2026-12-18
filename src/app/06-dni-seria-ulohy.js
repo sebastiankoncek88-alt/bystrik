@@ -33,7 +33,7 @@ function bump(k, n = 1) {
   d.cnt[k] = (d.cnt[k] || 0) + n;
   d.tasks.forEach(id => { const T = TASKS.find(x => x.id === id); if (!before.includes(id) && (d.cnt[T.k] || 0) >= T.t) setTimeout(() => { toast(`✅ Úloha splnená: ${T.n}`); sfx('coin'); }, 300); });
 }
-function logAct(k, id, c, n) { const p = P(); if (p && k !== 'gift' && k !== 'ptask' && k !== 'rread') { bearInit(p); p.bear.honey = Math.min(5, (p.bear.honey || 0) + 1); } if (k !== 'gift' && k !== 'ptask') { const wk = weekId(); if (!p.wk || p.wk.w !== wk) p.wk = { w: wk, xp: 0 }; p.wk.n = (p.wk.n || 0) + 1; dyOf(p).n++; const dd = p.days[today()] || (p.days[today()] = { q: 0, c: 0 }); dd.n = (dd.n || 0) + 1; } p.log.unshift({ t: Date.now(), k, id, c, n }); if (p.log.length > 300) p.log.length = 300; }
+function logAct(k, id, c, n) { const p = P(); if (k !== 'gift' && k !== 'ptask') { const wk = weekId(); if (!p.wk || p.wk.w !== wk) p.wk = { w: wk, xp: 0 }; p.wk.n = (p.wk.n || 0) + 1; dyOf(p).n++; const dd = p.days[today()] || (p.days[today()] = { q: 0, c: 0 }); dd.n = (dd.n || 0) + 1; } p.log.unshift({ t: Date.now(), k, id, c, n }); if (p.log.length > 300) p.log.length = 300; }
 function countDay(ok) { const p = P(); const d = p.days[today()] || (p.days[today()] = { q: 0, c: 0 }); d.q++; if (ok) d.c++; }
 /* denná odmena: každý deň iný darček, 7. deň oblečenie */
 const DR = [{ k: 'coins', v: 8, i: '🪙', t: '8 slniečok' }, { k: 'xp', v: 20, i: '⭐', t: '20 bodov' }, { k: 'coins', v: 10, i: '🪙', t: '10 slniečok' }, { k: 'coins', v: 12, i: '🪙', t: '12 slniečok' }, { k: 'boost', v: 10, i: '✖️2️⃣', t: '×2 slniečka' }, { k: 'mix', v: 20, xp: 30, i: '🎁', t: '20 slniečok + 30 bodov' }, { k: 'item', i: '👕', t: 'oblečenie' }];

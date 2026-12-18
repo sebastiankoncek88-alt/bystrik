@@ -15,7 +15,6 @@ const path = require('path');
   await page.evaluate(() => { stOpen(0); }); await page.waitForTimeout(400);
   await page.evaluate(() => { startMagic(); }); await page.waitForTimeout(400);
   await page.evaluate(() => { startBalance(); }); await page.waitForTimeout(400); await page.evaluate(() => { startOrWarm(); }); await page.waitForTimeout(400);
-  await page.evaluate(() => { go('kutik'); }); await page.waitForTimeout(300);
   await page.evaluate(() => { for (const g of [1, 2, 3, 4]) { const p = P(); const og = p.grade; p.grade = g; dayTopics(p); goPlan(p); dailySeq(p); knownTopics(p); frogQ(g); makeStatement(g); balloonTarget(g); rainSetup(g); p.grade = og; } });
   await page.evaluate(() => { go('home'); }); await page.waitForTimeout(400);
   await page.evaluate(() => { fxComet(5); openChest(10); }); await page.waitForTimeout(400);

@@ -32,8 +32,9 @@ function migrate(p) {
   p.av.pet = 'nic'; if (WCAT === 'pet') WCAT = 'hair';
   if (!p.room) p.room = defaultRoom(p.av.gender); p.room.stickers = p.room.stickers || [];
 }
-/* keď Bystrík spí, celá appka prejde do nočného režimu */
-function nightOn() { const p = (DATA.profiles || []).find(x => x.id === DATA.current); return !!(p && p.bear && p.bear.asleep); }
+/* nočný režim riadi len nastavenie Deň/Noc/Podľa času */
+const nightOn = () => false;
+function isDarkNow() { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
 let LASTNIGHT = null;
 function applyTheme(slow) {
   const de = document.documentElement;

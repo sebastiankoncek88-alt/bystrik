@@ -1,9 +1,5 @@
-/* ===== Bystrík – malý kútik starostlivosti (nie je hlavná úloha) ===== */
+/* ===== Odmeny, efekty, nahrávanie, úvodné obrazovky ===== */
 const HRS = 3600000;
-function bearInit(p) { if (!p.bear) p.bear = { fed: Date.now(), slept: Date.now(), care: Date.now(), honey: 2, asleep: false }; return p.bear; }
-function bearMood(p) { const b = bearInit(p); const since = Date.now() - (b.care || 0); if (since > 48 * HRS) return 'sick'; if (b.asleep) return 'sleep'; if (Date.now() - (b.fed || 0) > 20 * HRS) return 'hungry'; if (Date.now() - (b.slept || 0) > 26 * HRS) return 'tired'; return 'happy'; }
-const BEAR_TXT = { sick: 'Bystrík je trochu nachladnutý 🤧. Stačí ho nakŕmiť alebo uložiť spať a hneď mu bude lepšie.', sleep: 'Bystrík sladko spí 💤. Zobuď ho, keď sa budeš chcieť učiť.', hungry: 'Bystrík by si dal trochu medu 🍯.', tired: 'Bystrík zíva. Možno by si rád zdriemol.', happy: 'Bystrík má dobrú náladu! Ťukni naňho.' };
-const BEAR_PEP = ['Ide ti to skvele! 💪', 'Ešte jedna úloha a dáme si pauzu?', 'Chyby sú v poriadku, z nich sa učíme.', 'Som na teba hrdý!', 'Poďme sa naučiť niečo nové!', 'Pamätáš si, čo sme sa učili včera?'];
 const bearEve = () => { const h = new Date().getHours(); return h >= 19 || h < 7; };
 const season = () => { const m = new Date().getMonth(); return m === 11 || m < 2 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn'; };
 /* kométa pri sérii správnych odpovedí */
@@ -76,92 +72,6 @@ function fxComet(n) {
   setTimeout(() => root.classList.remove('fxshake'), 1100); setTimeout(() => L.remove(), 2000);
   const pk = $('.peekbear svg'); if (pk) { pk.classList.add('cheer'); setTimeout(() => pk.classList.remove('cheer'), 1800); } try { setTimeout(() => confetti(big ? 140 : 70, .3), 450); } catch (e) { }
 }
-const BEAR_PET = ['Hihi, to šteklí! 🤭', 'Mám ťa rád! 💛', 'Si môj najlepší kamarát!', 'Ešte, ešte! 😊', 'Mňau… teda, chcel som povedať mrmr 🐻'];
-function bearStats(b) { const now = Date.now(), cl = v => Math.max(0, Math.min(100, Math.round(v))); return { food: cl(100 - (now - (b.fed || 0)) / (20 * HRS) * 100), energy: b.asleep ? 100 : cl(100 - (now - (b.slept || 0)) / (26 * HRS) * 100), joy: cl(100 - (now - (b.care || 0)) / (48 * HRS) * 100) }; }
-const bearLove = b => { let l = b.love || 0, lv = 1, nd = 10; while (l >= nd) { l -= nd; lv++; nd = 10 + (lv - 1) * 5; } return { lv, pr: l / nd * 10 }; };
-function bearCorner(p) {
-  const b = bearInit(p); const m = bearMood(p); const h = b.honey || 0; const st = bearStats(b); const lo = bearLove(b);
-  const bar = (i, n, v, c) => `<div class="brst"><span>${i}</span><div><small>${n}</small><div class="brbar"><i style="width:${v}%;background:${c}"></i></div></div></div>`;
-  return `<section class="card bearroom bm-${m}" id="bearcorner"><div class="brhead"><b>🏠 Bystríkov domček</b><span class="brlove" title="Priateľstvo">💖 Lv ${lo.lv}<i><b style="width:${lo.pr * 10}%"></b></i></span></div>
-  <div class="brscene v2 ${b.asleep ? 'night' : bearEve() ? 'dusk' : ''} ssn-${season()} ${ROOMST.curt ? 'curt' : ''} ${ROOMST.lamp ? 'lampon' : ''}" id="brscene">${roomSvg(b)}<button class="bcfig press" data-a="bear-tap" aria-label="Ťukni na Bystríka">${bearSvg(!b.asleep && (m === 'sick' || m === 'tired') ? 'comfort' : '')}</button><span class="bzz" aria-hidden="true">💤</span>${m === 'sick' ? '<span class="bzz sick" aria-hidden="true">🤧</span>' : ''}
-  <div class="brbub" id="brbub">${m === 'happy' && bearEve() ? 'Je večer 🌅 Keď skončíš s učením, ulož ma spať.' : BEAR_TXT[m]}</div><span class="brhoney">🍯 ${h}</span></div>
-  <div class="brstats">${bar('🍯', 'Hlad', st.food, 'linear-gradient(90deg,#FFB13C,#FFD45C)')}${bar('⚡', 'Energia', st.energy, 'linear-gradient(90deg,#4C86F7,#7EC8FF)')}${bar('😊', 'Radosť', st.joy, 'linear-gradient(90deg,#F25C8B,#FF9FBF)')}</div>
-  <div class="bract"><button class="brb press" data-a="bear-feed" ${h ? '' : 'aria-disabled="true"'}><span>🍯</span>Nakŕmiť</button><button class="brb press" data-a="bear-pet"><span>🤗</span>Pohladkať</button><button class="brb press" data-a="bear-dance"><span>💃</span>Tanec</button><button class="brb press" data-a="bear-sleep"><span>${b.asleep ? '☀️' : '🌙'}</span>${b.asleep ? 'Zobudiť' : 'Spať'}</button><button class="brb press" data-a="bear-rec" aria-label="Podrž a povedz niečo, Bystrík to zopakuje"><span>🎤</span>Zopakuj</button></div>
-  <button class="card ckentry press" data-a="cook"><span class="cke">🧑‍🍳</span><span class="grow"><b>Variť s Bystríkom</b><small>Recept, váženie a počítanie. Bystrík sa naje.</small></span><span class="ckgo">Variť</span></button>
-  <small class="bchint">👆 Ťukaj na veci v izbe: hodiny, lampu, rádio, kvetinu, knihy aj záclony. 🍯 Med dostaneš za každé učenie alebo hru.</small></section>`;
-}
-
-/* ===== Detailná izba Bystríka (SVG, ťukacie veci) ===== */
-let ROOMST = { curt: 0, lamp: 0 };
-function roomSvg(b) {
-  const now = new Date(), hr = (now.getHours() % 12) * 30 + now.getMinutes() / 2, mn = now.getMinutes() * 6;
-  const plant = Math.min(5, b.plant || 0), books = ['#E25C5C', '#4C86F7', '#FFC233', '#5FB86C', '#B07CF0', '#FF8F5C', '#3FB7C9', '#F27EC0'];
-  const shelfBooks = (y, off) => { let x = 276, o = ''; for (let i = 0; i < 6; i++) { const w = 7 + ((i + off) % 3) * 2, h = 26 + ((i * 7 + off) % 9); o += `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="1.5" fill="${books[(i + off) % books.length]}"/><rect x="${x + 1.5}" y="${y - h + 5}" width="${w - 3}" height="2" fill="rgba(255,255,255,.55)"/>`; x += w + 1.5; } return o; };
-  const leaves = Array.from({ length: 3 + plant * 2 }, (_, i) => { const a = -80 + (i % 2 ? 1 : -1) * (14 + i * 9), l = 18 + Math.min(i, 6) * 3; return `<ellipse cx="0" cy="${-l / 2}" rx="${5 + (i % 3)}" ry="${l / 2}" fill="${i % 2 ? '#4FA85B' : '#68C175'}" transform="rotate(${a + 80})"/>`; }).join('');
-  return `<svg class="room" viewBox="0 0 360 440" preserveAspectRatio="xMidYMax slice" aria-hidden="false" role="img" aria-label="Bystríkova izba">
-  <defs>
-    <pattern id="rmwp" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#FFE6C4"/><path d="M14 9c-2-3-6-1-5 2 1 2 5 5 5 5s4-3 5-5c1-3-3-5-5-2z" fill="#FBCF9C" opacity=".8"/><circle cx="0" cy="0" r="1.6" fill="#F7BE85"/><circle cx="28" cy="28" r="1.6" fill="#F7BE85"/></pattern>
-    <linearGradient id="rmfl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C98A4E"/><stop offset="1" stop-color="#A86A34"/></linearGradient>
-    <linearGradient id="rmsky" x1="0" y1="0" x2="0" y2="1"><stop class="sk1" offset="0" stop-color="#7EC8FF"/><stop class="sk2" offset="1" stop-color="#CFEAFF"/></linearGradient>
-    <radialGradient id="rmglow"><stop offset="0" stop-color="#FFE27A" stop-opacity=".85"/><stop offset=".5" stop-color="#FFD25C" stop-opacity=".3"/><stop offset="1" stop-color="#FFD25C" stop-opacity="0"/></radialGradient>
-    <linearGradient id="rmchair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A6B"/><stop offset="1" stop-color="#E2573B"/></linearGradient>
-  </defs>
-  <rect width="360" height="300" fill="url(#rmwp)"/>
-  <rect y="226" width="360" height="74" fill="#EBC08F"/><rect y="222" width="360" height="8" fill="#C98A5A"/><rect y="294" width="360" height="8" fill="#B07444"/>
-  ${Array.from({ length: 9 }, (_, i) => `<rect x="${8 + i * 40}" y="238" width="30" height="48" rx="3" fill="none" stroke="#D9A574" stroke-width="2"/>`).join('')}
-  <path d="M0 302 H360 V440 H0Z" fill="url(#rmfl)"/>
-  ${Array.from({ length: 10 }, (_, i) => { const x = -60 + i * 52; return `<path d="M${180 + (x - 180) * .55} 302 L${x} 440" stroke="#9A5F2C" stroke-width="2" opacity=".55"/>`; }).join('')}
-  <path d="M0 340 H360 M0 388 H360" stroke="#9A5F2C" stroke-width="1.5" opacity=".35"/>
-  <g class="rmwin" data-a="room-curtain" role="button" aria-label="Záclony">
-    <rect x="22" y="40" width="112" height="120" rx="8" fill="#fff"/>
-    <rect x="30" y="48" width="96" height="104" rx="4" fill="url(#rmsky)"/>
-    <g class="rmsun"><circle cx="100" cy="74" r="13" fill="#FFD447"/><circle cx="100" cy="74" r="19" fill="#FFD447" opacity=".3"/></g>
-    <g class="rmmoon"><circle cx="100" cy="72" r="11" fill="#FFF3C4"/><circle cx="105" cy="68" r="10" fill="#26306E"/></g>
-    <g class="rmstars" fill="#fff"><circle cx="46" cy="62" r="1.6"/><circle cx="70" cy="84" r="1.2"/><circle cx="58" cy="110" r="1.4"/><circle cx="114" cy="104" r="1.2"/><circle cx="84" cy="58" r="1"/></g>
-    <g class="rmcloud" fill="#fff"><ellipse cx="56" cy="96" rx="16" ry="7"/><ellipse cx="66" cy="91" rx="10" ry="7"/></g>
-    <path d="M30 128 Q60 112 90 124 T126 120 V152 H30Z" fill="#8FD18A"/><path d="M30 138 Q70 126 126 136 V152 H30Z" fill="#6CBF6A"/>
-    <rect x="76" y="48" width="4" height="104" fill="#fff"/><rect x="30" y="98" width="96" height="4" fill="#fff"/>
-    <rect x="16" y="158" width="124" height="8" rx="3" fill="#E9D3B6"/>
-    <rect x="14" y="30" width="128" height="6" rx="3" fill="#B07444"/>
-    <path class="crL" d="M18 34 Q40 34 52 34 Q44 90 52 160 Q30 150 18 160Z" fill="#FF8FA3"/><path class="crR" d="M138 34 Q116 34 104 34 Q112 90 104 160 Q126 150 138 160Z" fill="#FF8FA3"/>
-    <path class="crL" d="M24 40 V156 M34 40 V154" stroke="#F0718A" stroke-width="2" opacity=".6"/><path class="crR" d="M132 40 V156 M122 40 V154" stroke="#F0718A" stroke-width="2" opacity=".6"/>
-  </g>
-  <g class="rmclock" data-a="room-clock" role="button" aria-label="Hodiny">
-    <circle cx="196" cy="66" r="27" fill="#B07444"/><circle cx="196" cy="66" r="22" fill="#FFFDF6"/>
-    ${Array.from({ length: 12 }, (_, i) => `<rect x="195" y="${i % 3 ? 47 : 46}" width="2" height="${i % 3 ? 3 : 5}" fill="#5A3A1E" transform="rotate(${i * 30} 196 66)"/>`).join('')}
-    <rect id="rmhh" x="194.5" y="54" width="3" height="13" rx="1.5" fill="#33203A" transform="rotate(${hr} 196 66)"/>
-    <rect id="rmmh" x="195.2" y="48" width="1.8" height="19" rx="1" fill="#E2573B" transform="rotate(${mn} 196 66)"/>
-    <circle cx="196" cy="66" r="2.4" fill="#33203A"/>
-  </g>
-  <g><rect x="232" y="44" width="48" height="38" rx="3" fill="#C98A4E"/><rect x="236" y="48" width="40" height="30" fill="#CFEAFF"/><circle cx="246" cy="57" r="4" fill="#FFC233"/><path d="M236 78 L250 64 L260 72 L268 62 L276 70 V78Z" fill="#6CBF6A"/><text x="262" y="76" font-size="9">🐝</text></g>
-  <g class="rmshelf">
-    <rect x="268" y="104" width="84" height="196" rx="4" fill="#A86A34"/><rect x="272" y="108" width="76" height="188" fill="#7E4A22"/>
-    ${[160, 216, 270].map(y => `<rect x="270" y="${y}" width="80" height="6" fill="#C98A4E"/>`).join('')}
-    <g data-a="room-book" role="button" aria-label="Knihy">${shelfBooks(160, 0)}</g>
-    <g data-a="room-radio" role="button" aria-label="Rádio"><rect x="278" y="190" width="44" height="26" rx="5" fill="#4FC9D9"/><circle cx="291" cy="203" r="8" fill="#2A8FA0"/><circle cx="291" cy="203" r="4" fill="#1C6672"/><rect x="304" y="196" width="13" height="3" rx="1" fill="#fff"/><rect x="304" y="202" width="13" height="3" rx="1" fill="#fff" opacity=".7"/><rect x="304" y="208" width="9" height="3" rx="1" fill="#fff" opacity=".5"/><path d="M300 190 L310 176" stroke="#33203A" stroke-width="2"/><g class="rmnotes" fill="#7E4AF0" font-size="11"><text x="318" y="186">♪</text><text x="330" y="178">♫</text></g></g>
-    <text x="326" y="214" font-size="20">🏆</text>
-    <g data-a="room-honey" role="button" aria-label="Med">${Array.from({ length: Math.min(3, Math.max(1, b.honey || 0)) }, (_, i) => `<g transform="translate(${282 + i * 20} 248)"><rect x="0" y="0" width="16" height="20" rx="4" fill="${(b.honey || 0) ? '#FFB020' : '#E8D8C0'}"/><rect x="-1" y="-4" width="18" height="6" rx="2" fill="#E2573B"/><rect x="3" y="6" width="10" height="7" rx="2" fill="#FFF3C4" opacity=".8"/></g>`).join('')}</g>
-  </g>
-  <g class="rmlampg"><circle cx="150" cy="226" r="92" fill="url(#rmglow)" class="rmglow"/></g>
-  <g><rect x="122" y="268" width="56" height="8" rx="3" fill="#B07444"/><rect x="128" y="276" width="5" height="40" fill="#9A5F2C"/><rect x="167" y="276" width="5" height="40" fill="#9A5F2C"/>
-    <g data-a="room-lamp" role="button" aria-label="Lampa"><rect x="147" y="232" width="5" height="36" fill="#7E4A22"/><ellipse cx="150" cy="268" rx="12" ry="3" fill="#7E4A22"/><path d="M134 234 L140 208 H160 L166 234Z" fill="#FFB86B"/><path class="rmshade" d="M134 234 L140 208 H160 L166 234Z" fill="#FFE9A8" opacity="0"/></g>
-    <g transform="translate(166 254)"><rect x="0" y="2" width="11" height="12" rx="2" fill="#fff"/><path d="M11 5 q5 1 0 7" stroke="#fff" stroke-width="2" fill="none"/><path class="rmsteam" d="M3 0 q-2 -4 1 -8 M7 0 q-2 -4 1 -8" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"/></g>
-  </g>
-  <g class="rmchair"><rect x="8" y="250" width="100" height="58" rx="22" fill="url(#rmchair)"/><rect x="0" y="270" width="24" height="56" rx="12" fill="#E2573B"/><rect x="92" y="270" width="24" height="56" rx="12" fill="#E2573B"/><rect x="18" y="294" width="80" height="26" rx="10" fill="#FF8A6B"/><rect x="14" y="320" width="7" height="12" rx="2" fill="#7E4A22"/><rect x="95" y="320" width="7" height="12" rx="2" fill="#7E4A22"/><rect x="30" y="262" width="34" height="26" rx="10" fill="#FFC233" transform="rotate(-8 47 275)"/><circle cx="47" cy="275" r="5" fill="#FFF3C4" opacity=".7"/></g>
-  <ellipse cx="180" cy="392" rx="138" ry="30" fill="#5FB0E8"/><ellipse cx="180" cy="392" rx="118" ry="24" fill="#86C9F2"/><ellipse cx="180" cy="392" rx="96" ry="18" fill="#5FB0E8"/><ellipse cx="180" cy="392" rx="74" ry="13" fill="#B5E0FA"/>
-  <g class="rmplant" data-a="room-plant" role="button" aria-label="Kvetina" transform="translate(326 356) scale(1.3)"><g transform="translate(0 -26)">${leaves}${plant >= 4 ? '<circle cx="0" cy="-34" r="6" fill="#FF8FB0"/><circle cx="0" cy="-34" r="2.5" fill="#FFC233"/>' : ''}</g><path d="M-16 -26 H16 L12 6 H-12Z" fill="#E2804B"/><rect x="-18" y="-30" width="36" height="7" rx="3" fill="#C9683A"/><g class="rmdrops" fill="#5FB0E8"><circle cx="-6" cy="-60" r="2.4"/><circle cx="4" cy="-70" r="2"/><circle cx="10" cy="-56" r="2.2"/></g></g>
-  <g><rect x="22" y="352" width="54" height="40" rx="6" fill="#B07CF0"/><rect x="18" y="346" width="62" height="12" rx="5" fill="#9259E0"/><text x="30" y="384" font-size="16">🧸</text><text x="50" y="384" font-size="14">⚽</text></g>
-  <rect class="rmnight" width="360" height="440" fill="#0C0A2A"/>
-  <circle class="rmnightglow" cx="150" cy="226" r="110" fill="url(#rmglow)"/>
-</svg>`;
-}
-function roomClockTick() { const now = new Date(), h = $('#rmhh'), m = $('#rmmh'); if (!h) return false; h.setAttribute('transform', `rotate(${(now.getHours() % 12) * 30 + now.getMinutes() / 2} 196 66)`); m.setAttribute('transform', `rotate(${now.getMinutes() * 6} 196 66)`); return true; }
-let BEARIV = null; const BEAR_IDLE = ['bhappy', 'bwiggle', 'bpeek', 'bhop'];
-function bearIdleStart() { clearInterval(BEARIV); BEARIV = setInterval(() => { const fig = $('.bearroom .bcfig svg'), room = $('#bearcorner'); if (!fig || !room) { clearInterval(BEARIV); return; } if (document.hidden || room.classList.contains('offs') || room.classList.contains('busy') || $('#brscene.night') || fig.classList.contains('bdance')) return; const c = pick(BEAR_IDLE); fig.classList.add(c); setTimeout(() => fig.classList.remove(c), 1400); }, 6500); }
-function bearSay(t) { const el = $('#brbub'); if (el) { el.textContent = t; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } }
-function bearLoveUp(p, n, tap) { const b = bearInit(p); if (tap) { const now = Date.now(), d = new Date().toDateString(); if (b.tapD !== d) { b.tapD = d; b.tapN = 0; } if (now - (b.tapT || 0) < 5000 || b.tapN >= 6) return; b.tapT = now; b.tapN++; } const before = bearLove(b).lv; b.love = (b.love || 0) + n; const after = bearLove(b).lv; bearCare(p); const el = $('.brlove'); if (el) el.innerHTML = `💖 Lv ${after}<i><b style="width:${bearLove(b).pr * 10}%"></b></i>`; if (after > before) { toast(`💖 Priateľstvo s Bystríkom: level ${after}!`); sfx('level'); try { confetti(80, .4); } catch (e) { } } }
-let BREC = null;
-function bearCare(p) { const b = bearInit(p); b.care = Date.now(); save(); }
 function parentNeedCard() { if (DATA.parent && DATA.parent.pin) return ''; return `<button class="card pneed press" data-a="pguide"><span class="ic">👨‍👩‍👧</span><span><b>Rodičia: vytvorte si účet</b><span class="b" style="font-size:.9rem">Trvá to minútu. Ťuknite a prevediem vás.</span></span><em>!</em></button>`; }
 function a2hsCard() { if ((window.claude && window.claude.use) || isStandalone() || DATA.a2hsHide) return ''; const ios = /iphone|ipad|ipod/i.test(navigator.userAgent); return `<div class="card a2card"><span class="ic">📲</span><span><b>Daj si Bystríka na plochu</b><span class="b" style="font-size:.86rem">Bude mať vlastnú ikonku a otvorí sa na celú obrazovku.</span>${A2HS ? '<button class="btn small primary" data-a="install" style="margin-top:6px">📲 Pridať na plochu</button>' : '<button class="btn small primary" data-a="a2guide" style="margin-top:6px">📲 Ako na to?</button>'}</span><button class="tutx" data-a="a2hs-hide" aria-label="Skryť">✕</button></div>`; }
 const PTOUR = [
@@ -354,8 +264,6 @@ function idb() { return new Promise((res, rej) => { try { const r = indexedDB.op
 async function idbOp(mode, fn) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('rec', mode); const st = tx.objectStore('rec'); const q = fn(st); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }); }
 
 VIEWS.room = roomView;
-VIEWS.kutik = () => `${topbar('back-home')}<main class="view kutikv">${bearCorner(P())}</main>${nav('home')}`;
-AFTER.kutik = () => { try { bearIdleStart(); } catch (e) { } const iv = setInterval(() => { if (!roomClockTick()) clearInterval(iv); }, 20000); };
 
 /* --- úvod --- */
 let OB = null;
@@ -451,11 +359,11 @@ function heroBg(night) {
   </svg>`;
 }
 function heroScene(p, bag) {
-  const night = nightOn(), left = bag.filter(x => !x.done).length;
+  const night = isDarkNow(), left = bag.filter(x => !x.done).length;
   const msg = left === 0 ? 'Batôžtek je vybalený! Si šikovná hlávka. 🎉' : left === bag.length ? `Zbalil som ti batôžtek! Sú v ňom ${bag.length} veci.` : `Ešte ${left} ${plural(left, 'vec', 'veci', 'vecí')} v batôžtku. Poďme!`;
   return `<section class="hero2 h3 ${night ? 'night' : ''}">${heroBg(night)}
   <button class="h2kid press" data-a="nav" data-v="wardrobe" aria-label="Moja postavička">${avatarSvg(p.av, { cls: 'idle', noBg: true, mood: 'happy' })}</button>
-  <button class="h2bear press" data-a="hero-bear" aria-label="Bystríkov domček">${bearSvg('hidle')}</button>
+  <button class="h2bear press" data-a="hero-bear" aria-label="Bystrík">${bearSvg('hidle')}</button>
   <div class="h2bub"><b>${msg}</b></div></section>`;
 }
 function homeBag(p, d) {
@@ -480,8 +388,8 @@ VIEWS.home = () => {
   const bagCard = `<section class="card bag2"><div class="b2head"><span class="b2ic" aria-hidden="true">🎒</span><h2>Dnešný batôžtek</h2><span class="b2n">${bagN} z ${bag.length}</span></div>${bag.map((x, k) => `<button class="b2row press ${x.done ? 'done' : ''} ${x === nextB ? 'now' : ''}" data-a="${x.a}" style="--c:${x.c};animation-delay:${.1 + k * .07}s"><span class="b2i">${x.i}</span><span class="grow"><b>${esc(x.n)}</b><small>${esc(x.s)}</small></span>${x.done ? '<span class="b2ok" aria-label="Hotovo">✓</span>' : x === nextB ? '<span class="b2now">TERAZ</span>' : '<span class="b2dot"></span>'}</button>`).join('')}<div class="b2foot">🎁 ${bagN === bag.length ? 'Batôžtek je vybalený, zajtra bude nový!' : 'Po vybalení všetkého čaká ohňostroj a odmena v Dnešnej ceste.'}</div></section>`;
   const mainBtn = nextB ? `<button class="btn primary block bigplay press" data-a="${nextB.a}"><span class="bpi">▶</span>${nextB.a === 'go-start' ? 'Pokračuj v učení' : esc(nextB.n)}</button>` : `<button class="btn primary block bigplay press" data-a="go-start"><span class="bpi">▶</span>Ešte jedno kolo?</button>`;
   const chips = `<div class="hchips"><button class="hchip press" data-a="rtab-go" data-t="streak"><span>🔥</span>${p.streak.count} ${plural(p.streak.count, 'deň', 'dni', 'dní')}</button><button class="hchip press" data-a="nav" data-v="rewards"><span>🏆</span>Odmeny</button><button class="hchip press" data-a="nav" data-v="board"><span>🥇</span>Rebríček</button>${claimable || drReady(p) ? '<button class="hchip hot press" data-a="home-tasks"><span>🎁</span>Vyzdvihni</button>' : ''}</div>`;
-  const b = bearInit(p), bm = bearMood(p), lb = (typeof LBME !== 'undefined' && LBME) ? LBME : null;
-  const chips2 = `<div class="hchips2"><button class="hc2 press" data-a="nav" data-v="kutik"><span>${b.asleep ? '💤' : bm === 'hungry' ? '🍯' : '🧸'}</span>${b.asleep ? 'Bystrík spinká' : bm === 'hungry' ? 'Bystrík je hladný' : 'Bystríkov domček'}</button><button class="hc2 press" data-a="nav" data-v="board"><span>🏆</span>Rebríček</button>${claimable || drReady(p) ? '<button class="hc2 hot press" data-a="home-tasks"><span>🎁</span>Vyzdvihni</button>' : ''}</div>`;
+  const lb = (typeof LBME !== 'undefined' && LBME) ? LBME : null;
+  const chips2 = `<div class="hchips2"><button class="hc2 press" data-a="nav" data-v="board"><span>🏆</span>Rebríček</button>${claimable || drReady(p) ? '<button class="hc2 hot press" data-a="home-tasks"><span>🎁</span>Vyzdvihni</button>' : ''}</div>`;
   return `${topbar()}<main class="view home2">${heroScene(p, bag)}${lbWinCard(p)}${bagCard}${mainBtn}${chips2}${ptaskCard(p)}
   <details class="card hmore"><summary><span>🗺️</span><b>Dnešná cesta a úlohy</b><small>${pathNodes(p, d).filter(x => x.done).length}/${pathNodes(p, d).length}</small></summary><div class="hmorein">${todayPath(p, d)}${drCard(p)}${taskCard}</div></details>${webCard()}
   </main>${nav('home')}`;
@@ -1069,7 +977,7 @@ function lunaStage(p) {
   <div class="ludots" aria-hidden="true">${keys.map(kk => `<i class="${kk === k ? 'on' : ''}"></i>`).join('')}</div><p class="luswipe">👆 Potiahni kartu doľava alebo doprava</p>
   <div class="luattr">${keys.map((kk, i) => { const gg = GAMES[kk], lk = gameLocked(p, kk); return `<button class="luat press ${kk === k ? 'on' : ''} ${lk ? 'lk' : ''}" data-a="luna-sel" data-k="${kk}" aria-label="${esc(gg.n)}${lk ? ', zamknuté' : ''}"><span style="background:${LUNABG[i % LUNABG.length]}">${gg.i}${lk ? '<i>🔒</i>' : ''}</span><b>${esc(gg.n)}</b>${lk ? `<em class="luprice">${COIN} ${gg.cost}</em>` : ''}</button>`; }).join('')}</div>`;
 }
-VIEWS.games = () => { const p = P(); return `<main class="view notop">${segTabs('games')}<section class="lunahead"><div class="lights" aria-hidden="true">${['#FFC233','#FF7A3D','#5FD3A0','#FF8FA6','#8FB6FF','#FFC233','#FF7A3D','#5FD3A0','#FF8FA6','#8FB6FF','#FFC233'].map((c, i) => `<i style="--c:${c};--d:${i * .12}s"></i>`).join('')}</div><div class="wheel" aria-hidden="true"></div><div class="lbear" aria-hidden="true">${bearSvg('')}</div><div style="position:relative;margin-top:16px"><span class="eyebrow" style="color:#fff;opacity:.75">Hry</span><h1>Bystríkov lunapark</h1><p>Krátke hry na 45 sekúnd. Za každú dostaneš body na level.</p>${DATA.settings.gameLimit ? `<span class="tix">🎟 ×${gamesLeft(p)}</span>` : ''}</div></section>${lunaStage(p)}${advHub(p)}${DATA.settings.gameLimit ? `<section class="card gleft ${gamesLeft(p) ? '' : 'none'}"><span style="font-size:1.8rem">${gamesLeft(p) ? '🎟️' : '🌙'}</span><div><b>${gamesLeft(p) ? `Dnes môžeš hrať ešte ${gamesLeft(p)}×` : 'Na dnes už žiadne hry'}</b><span class="muted b" style="display:block;font-size:.85rem">${gamesLeft(p) ? `Denne môžeš hrať ${DATA.settings.gameLimit}× spolu. Potom sa uč 📚` : 'Zajtra sa hry znova odomknú. Zatiaľ sa môžeš učiť.'}</span></div></section>` : ''}${RT_ON() ? `<div class="tiles2"><button class="card tile2 press duelt" data-a="nav" data-v="duel"><span class="i">⚔️</span><b>Súboj s kamarátom</b><span>Kto vie viac? Hrajte naraz na dvoch zariadeniach</span></button><button class="card tile2 press boardt" data-a="nav" data-v="board"><span class="i">🏆</span><b>Rebríček</b><span>Kto získal tento týždeň najviac bodov</span></button></div>` : ''}</main>${nav('games')}`; };
+VIEWS.games = () => { const p = P(); return `${topbar()}<main class="view">${segTabs('games')}<section class="lunahead"><div class="lights" aria-hidden="true">${['#FFC233','#FF7A3D','#5FD3A0','#FF8FA6','#8FB6FF','#FFC233','#FF7A3D','#5FD3A0','#FF8FA6','#8FB6FF','#FFC233'].map((c, i) => `<i style="--c:${c};--d:${i * .12}s"></i>`).join('')}</div><div class="wheel" aria-hidden="true"></div><div class="lbear" aria-hidden="true">${bearSvg('')}</div><div style="position:relative;margin-top:16px"><span class="eyebrow" style="color:#fff;opacity:.75">Hry</span><h1>Bystríkov lunapark</h1><p>Krátke hry na 45 sekúnd. Za každú dostaneš body na level.</p>${DATA.settings.gameLimit ? `<span class="tix">🎟 ×${gamesLeft(p)}</span>` : ''}</div></section>${lunaStage(p)}${advHub(p)}${DATA.settings.gameLimit ? `<section class="card gleft ${gamesLeft(p) ? '' : 'none'}"><span style="font-size:1.8rem">${gamesLeft(p) ? '🎟️' : '🌙'}</span><div><b>${gamesLeft(p) ? `Dnes môžeš hrať ešte ${gamesLeft(p)}×` : 'Na dnes už žiadne hry'}</b><span class="muted b" style="display:block;font-size:.85rem">${gamesLeft(p) ? `Denne môžeš hrať ${DATA.settings.gameLimit}× spolu. Potom sa uč 📚` : 'Zajtra sa hry znova odomknú. Zatiaľ sa môžeš učiť.'}</span></div></section>` : ''}${RT_ON() ? `<div class="tiles2"><button class="card tile2 press duelt" data-a="nav" data-v="duel"><span class="i">⚔️</span><b>Súboj s kamarátom</b><span>Kto vie viac? Hrajte naraz na dvoch zariadeniach</span></button><button class="card tile2 press boardt" data-a="nav" data-v="board"><span class="i">🏆</span><b>Rebríček</b><span>Kto získal tento týždeň najviac bodov</span></button></div>` : ''}</main>${nav('games')}`; };
 let GM = null;
 function gamesToday(p) { return p.gp && p.gp.d === today() ? p.gp.n : 0; }
 function gamesLeft(p) { const L = DATA.settings.gameLimit; return L ? Math.max(0, L - gamesToday(p)) : Infinity; }
