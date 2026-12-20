@@ -492,12 +492,19 @@ function knownTopics(p, s) {
 }
 function dayTopics(p) { return ['mat', 'sjl', 'prv'].map(k => { const ids = knownTopics(p, k); const ts = ids.map(id => TOPIC[id]).filter(Boolean); return ts.length ? dayShuffle(ts, 'td-' + k + p.grade)[0].id : null; }).filter(Boolean); }
 const isDayTopic = (p, id) => dayTopics(p).includes(id);
-/* Medový úľ: témy ako plásty, hviezdy = med */
-function hiveHTML(list, p, s, m, dts, nxAll) {
-  const rows = []; let i = 0, wide = true; while (i < list.length) { const n = wide ? 3 : 2; rows.push(list.slice(i, i + n)); i += n; wide = !wide; }
-  let k = 0; const nx = nxAll !== undefined ? nxAll : (list.find(t => ((p.topics[t.id] || {}).stars || 0) < 3 && modeOk(t, m)) || {}).id;
-  return `<section class="hive" aria-label="Témy ako plásty v úli"><span class="bee b1" aria-hidden="true">🐝</span><span class="bee b2" aria-hidden="true">🐝</span>${rows.map(r => `<div class="hrow">${r.map(t => { const st = p.topics[t.id] || {}; const n = st.stars || 0; const ok = modeOk(t, m); const j = k++;
-    return `<button class="hcell press ${n >= 3 ? 'full' : ''} ${ok ? '' : 'na'} ${dts.includes(t.id) ? 'day' : ''} ${t.id === nx ? 'next' : ''} ${advDayOf(p, t.id) ? 'xadv' : ''}" data-a="topic" data-id="${t.id}" style="--h:${[0, 34, 64, 100][n]}%;animation-delay:${j * 40}ms" aria-label="${esc(t.name)}, ${n} z 3 hviezd${dts.includes(t.id) ? ', téma dňa' : ''}"><span class="hin"><span class="honey"></span><span class="hi">${t.icon}</span><span class="hn">${esc(t.name)}</span><span class="hs">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span></span>${dts.includes(t.id) ? '<span class="hday">×2</span>' : ''}${t.id === nx ? '<span class="hnext">🐝 Tu!</span>' : ''}${advDayOf(p, t.id) ? '<span class="hxadv">🎄</span>' : ''}</button>`; }).join('')}</div>`).join('')}</section>`;
+/* Cestička tém: kľukatý chodník s kamienkami, hviezdy pod kamienkom, Bystrík pri ďalšej téme */
+const TP_X = [50, 76, 50, 24], TP_ROW = 140, TP_DECO = ['🌳', '🌼', '🍄', '🌷', '🌲', '🦋'];
+function pathHTML(list, p, s, m, dts, nx) {
+  const n = list.length; if (!n) return ''; const H = n * TP_ROW + 50;
+  const pt = i => [TP_X[i % 4], i * TP_ROW + 70];
+  let d = ''; list.forEach((t, i) => { const [x, y] = pt(i); d += i ? ` C ${pt(i - 1)[0]} ${pt(i - 1)[1] + TP_ROW / 2}, ${x} ${y - TP_ROW / 2}, ${x} ${y}` : `M ${x} ${y}`; });
+  const ni = list.findIndex(t => t.id === nx); const done = ni < 0 ? n - 1 : ni;
+  let dd = ''; for (let i = 0; i <= done; i++) { const [x, y] = pt(i); dd += i ? ` C ${pt(i - 1)[0]} ${pt(i - 1)[1] + TP_ROW / 2}, ${x} ${y - TP_ROW / 2}, ${x} ${y}` : `M ${x} ${y}`; }
+  const svg = `<svg class="tpsvg" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" class="tpsoil"/><path d="${dd}" class="tpdone"/><path d="${d}" class="tpdash"/></svg>`;
+  const deco = list.map((t, i) => { const x = TP_X[i % 4]; if (i % 4 !== 1 && i % 4 !== 3) return ''; return `<span class="tpdeco" style="left:${x > 50 ? 16 : 84}%;top:${i * TP_ROW + 50}px">${TP_DECO[(i >> 1) % TP_DECO.length]}</span>`; }).join('');
+  const nodes = list.map((t, i) => { const st = p.topics[t.id] || {}; const k = st.stars || 0; const ok = modeOk(t, m); const [x, y] = pt(i); const day = dts.includes(t.id), adv = advDayOf(p, t.id), cur = t.id === nx;
+    return `<button class="tpn press ${k >= 3 ? 'full' : k ? 'part' : ''} ${ok ? '' : 'na'} ${cur ? 'cur' : ''} ${adv ? 'xadv' : ''}" data-a="topic" data-id="${t.id}" style="left:${x}%;top:${y}px;animation-delay:${i * 45}ms" aria-label="${esc(t.name)}, ${k} z 3 hviezd${day ? ', téma dňa' : ''}"><span class="tpst"><span class="tpi">${t.icon}</span>${cur ? `<span class="tpbear">${bearSvg('wave')}</span>` : ''}</span><span class="tps">${'★'.repeat(k)}<em>${'★'.repeat(3 - k)}</em></span><span class="tpname">${esc(t.name)}</span>${day ? '<span class="tpday">×2</span>' : ''}${adv ? '<span class="tpadv">🎄</span>' : ''}</button>`; }).join('');
+  return `<section class="tpath s-${s}" style="height:${H + 20}px" aria-label="Cestička tém">${svg}${deco}${nodes}</section>`;
 }
 VIEWS.subject = ({ s, g }) => {
   const p = P(); g = g || p.grade; const S = SUBJECTS[s]; const m = p.mode[s] || 'quiz';
@@ -505,7 +512,7 @@ VIEWS.subject = ({ s, g }) => {
   const groups = (s === 'prv' ? areasFor(g).map(k => [k, ts.filter(t => areaOf(t, g) === k)]) : [[null, ts]]).filter(([, list]) => list.length); const nx = (groups.flatMap(([, l]) => l).find(t => ((p.topics[t.id] || {}).stars || 0) < 3 && modeOk(t, m)) || {}).id || null;
   return `${topbar('learn-back')}<main class="view"><section class="subhead s-${s}"><span class="shbig" aria-hidden="true">${s === 'mat' ? '1+2' : s === 'sjl' ? 'Aa' : '🌍'}</span><h1>${S.name}</h1><div class="shst"><span><b>${ts.filter(t => (p.topics[t.id] || {}).stars >= 3).length}</b> zvládnutých</span><span><b>${ts.reduce((a, t) => a + ((p.topics[t.id] || {}).stars || 0), 0)}</b> hviezd</span><span>${g}. ročník</span></div></section>
   ${g !== p.grade || SGOPEN ? `<div class="chips">${[1, 2, 3, 4].map(x => `<button class="chip ${x === g ? 'on' : ''}" data-a="grade-chip" data-g="${x}" data-s="${s}">${x}. ročník</button>`).join('')}</div>` : ''}
-  ${groups.map(([k, list]) => `${k ? `<div class="areahead a-${k}"><span>${AREA_DEF[k].i}</span>${AREA_DEF[k].n}</div>` : ''}${hiveHTML(list, p, s, m, dts, nx)}`).join('')}
+  ${groups.map(([k, list]) => `${k ? `<div class="areahead a-${k}"><span>${AREA_DEF[k].i}</span>${AREA_DEF[k].n}</div>` : ''}${pathHTML(list, p, s, m, dts, nx)}`).join('')}
   ${g === p.grade && !SGOPEN ? `<button class="sgmore press" data-a="sg-open">Iný ročník</button>` : ''}</main>${nav('learn')}`;
 };
 function topicSheet(id) {

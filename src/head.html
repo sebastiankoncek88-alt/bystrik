@@ -1849,44 +1849,11 @@ html.lite .btn.primary::after,html.lite .stage::after,html.lite .lunahead .light
 @media (prefers-reduced-motion: reduce){.view>*,.btn.primary::after,.stage .fig,.gcard .gi,.shelf .row button{animation:none!important}}
 
 /* Medový úľ */
-.hivetog{display:flex;align-self:flex-start;background:var(--paper2);border-radius:999px;padding:3px;gap:2px}
-.hivetog button{border:0;background:none;font:800 .9rem var(--f-display);color:var(--muted);padding:6px 14px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
-.hivetog button.on{background:var(--paper);color:var(--ink);box-shadow:0 2px 6px color-mix(in srgb,var(--ink) 15%,transparent)}
-.hive{position:relative;padding:14px 0 10px;border-radius:28px;background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--sun) 22%,transparent),transparent 70%)}
-.hrow{display:flex;justify-content:center;gap:5px}
-.hrow+.hrow{margin-top:-20px}
-.hcell{--w:80px;width:var(--w);height:calc(var(--w)*1.155);flex:none;border:0;padding:0;cursor:pointer;background:#E9B54A;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);position:relative;animation:hivePop .5s backwards cubic-bezier(.3,1.6,.5,1);filter:drop-shadow(0 3px 0 rgba(150,90,0,.25))}
-.hcell .hin{position:absolute;inset:4px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(180deg,#FFF6DC,#FCE7B0);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:10px 6px 8px;overflow:hidden}
-:root.fdark .hcell .hin,:root[data-theme="dark"] .hcell .hin{background:linear-gradient(180deg,#3E3366,#33295C)}
-.hcell .honey{position:absolute;left:-10%;right:-10%;bottom:0;height:var(--h);background:linear-gradient(180deg,#FFD24D,#F29E00);transition:height .8s cubic-bezier(.3,1.4,.5,1)}
-.hcell .honey::before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;background:radial-gradient(circle at 10px 12px,#FFD24D 9px,transparent 10px) 0 0/20px 12px repeat-x;animation:hiveWave 2.4s linear infinite}
 @keyframes hiveWave{to{background-position:20px 0}}
-.hcell .hi,.hcell .hn,.hcell .hs{position:relative}
-.hcell .hi{font-size:1.45rem;line-height:1}
-.hcell .hi img{width:28px;height:28px}
-.hcell .hn{font:800 .62rem/1.1 var(--f-body);color:#5A3A00;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:64px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-:root.fdark .hcell .hn,:root[data-theme="dark"] .hcell .hn{color:#F3EEFF}
-.hcell .hs{font-size:.6rem;color:#C98200;letter-spacing:1px}
-.hcell.full{background:#F29E00}
-.hcell.full .hn{color:#5A3A00}.hcell.full .hs{color:#fff}
-.hcell.full::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:250% 100%;animation:hiveShine 3s ease-in-out infinite}
 @keyframes hiveShine{0%,60%{background-position:150% 0}100%{background-position:-60% 0}}
-.hcell.na{opacity:.45}
-.hcell.day{background:#FF7A3D}
-.hcell .hday{position:absolute;top:10px;right:14px;font:800 .6rem var(--f-display);background:#FF7A3D;color:#fff;border-radius:999px;padding:0 4px}
 @keyframes hivePop{0%{opacity:0;transform:scale(.3) rotate(-20deg)}100%{opacity:1;transform:none}}
-.hive .bee{position:absolute;font-size:1.2rem;z-index:2;pointer-events:none}
-.hive .b1{top:-4px;left:6%;animation:beeA 9s ease-in-out infinite}
-.hive .b2{bottom:0;right:4%;animation:beeB 11s ease-in-out infinite}
 @keyframes beeA{0%,100%{transform:translate(0,0) scaleX(1)}25%{transform:translate(120px,30px) scaleX(1)}50%{transform:translate(260px,-6px) scaleX(-1)}75%{transform:translate(120px,50px) scaleX(-1)}}
 @keyframes beeB{0%,100%{transform:translate(0,0) scaleX(-1)}30%{transform:translate(-160px,-40px) scaleX(-1)}60%{transform:translate(-260px,-10px) scaleX(1)}80%{transform:translate(-100px,-70px) scaleX(1)}}
-.hivebear{display:flex;align-items:center;gap:12px;padding:10px 14px;background:linear-gradient(120deg,#FFF2C7,var(--paper) 70%)}
-:root.fdark .hivebear,:root[data-theme="dark"] .hivebear{background:linear-gradient(120deg,#4A3A1E,var(--paper) 70%)}
-.hivebear .hbb{flex:none;width:72px;height:72px;animation:skinBob 2.8s ease-in-out infinite}.hivebear .hbb svg{width:100%;height:100%}
-.hivebear .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.hivebear b{font-family:var(--f-display);font-size:1.1rem}.hivebear small{font-weight:700;color:var(--muted);font-size:.82rem;line-height:1.3}
-.hivebear .pbar{height:10px;border-radius:999px;background:color-mix(in srgb,var(--sun) 25%,transparent);overflow:hidden}.hivebear .pbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FFD24D,#F29E00)}
-html.lite .hcell .honey::before,html.lite .hcell.full::after,html.lite .hive .bee,html.lite .hivebear .hbb{animation:none!important}
-@media (min-width:600px){.hcell{--w:96px}.hcell .hn{font-size:.72rem;max-width:78px}}
 
 /* ===== Domov 2.0 ===== */
 .home2{gap:14px}
@@ -2266,8 +2233,6 @@ html:not(.luna) .luat{color:var(--ink);text-shadow:none}
 .segtabs{padding:5px!important;border-radius:22px!important}
 .segtabs button{height:54px!important;font-size:1.15rem!important;border-radius:18px!important;display:flex;align-items:center;justify-content:center;gap:8px}
 .segtabs button.on{box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 10%,transparent),0 8px 16px -6px color-mix(in srgb,var(--ink) 30%,transparent)!important}
-.hivetog{align-self:stretch!important;padding:5px!important;border-radius:20px!important}
-.hivetog button{flex:1;height:46px;font-size:1.05rem!important;border-radius:16px!important}
 
 /* lunapark – potiahnutie prstom */
 .lustage{touch-action:pan-y;user-select:none;-webkit-user-select:none}
@@ -2427,23 +2392,8 @@ html.lite .rv{opacity:1;transform:none}
 .readonly .ptpick{display:none!important}
 
 /* ===== Úľ 2.0: väčšie plásty, 3 + 2 ===== */
-.hive{--w:min(31vw,128px);padding:22px 0 18px;margin:0 -6px}
-.hrow{gap:6px}
-.hrow+.hrow{margin-top:calc(var(--w)*-.255)}
-.hcell{--w:inherit;width:var(--w);height:calc(var(--w)*1.155);filter:drop-shadow(0 4px 0 rgba(150,90,0,.28))}
-.hcell .hin{inset:5px;gap:3px;padding:16px 10px 12px}
-.hcell .hi{font-size:2.1rem}.hcell .hi img{width:42px;height:42px;filter:drop-shadow(0 2px 2px rgba(120,70,0,.25))}
-.hcell .hn{font:800 .8rem/1.12 var(--f-display);max-width:calc(var(--w) - 26px);-webkit-line-clamp:2}
-.hcell .hs{font-size:.85rem;letter-spacing:2px}
-.hcell .hday{top:18%;right:12%;font-size:.72rem;padding:1px 6px;box-shadow:0 2px 0 #D9541C}
-.hcell.next{background:#FF9F45;animation:hivePop .5s backwards cubic-bezier(.3,1.6,.5,1),hiveNext 1.8s ease-in-out .8s infinite}
-.hcell .hnext{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);font:800 .66rem var(--f-display);background:#23163A;color:#fff;border-radius:999px;padding:1px 7px;white-space:nowrap}
 @keyframes hiveNext{0%,100%{transform:none}50%{transform:translateY(-4px) scale(1.04)}}
-.hcell:active{transform:scale(.94)}
-.hivebear{margin-bottom:2px}
-html.lite .hcell.next{animation:none}
 
-.hcell.next .hs{visibility:hidden}
 /* ===== Počítacia os (1. ročník) ===== */
 .nlwrap{display:flex;flex-direction:column;gap:10px}
 .nlshow{min-height:64px!important;display:flex;align-items:center;justify-content:center}
@@ -2501,9 +2451,6 @@ html.lite .hcell.next{animation:none}
 .shelf2 .tip{font-size:.8rem;font-weight:800;text-align:center;margin-top:10px;color:var(--muted);min-height:1.1em}
 
 /* prepínač Úľ | Zoznam – viditeľný */
-.hivetog{background:color-mix(in srgb,var(--accent) 14%,var(--paper))!important;box-shadow:inset 0 2px 5px color-mix(in srgb,var(--ink) 12%,transparent)!important;gap:4px!important}
-.hivetog button{color:color-mix(in srgb,var(--ink) 72%,transparent)!important;font-weight:800!important}
-.hivetog button.on{background:var(--accent)!important;color:#fff!important;box-shadow:0 4px 0 var(--accent-d),0 8px 14px -8px var(--accent-d)!important}
 /* Dnes: postavička ďalej od Bystríka */
 .hero2 .h2kid{left:auto!important;right:max(4%,calc(100% - 290px))!important}
 @media (max-width:360px){.hero2 .h2bub{max-width:118px!important;top:12px!important;font-size:.76rem!important;padding:7px 10px!important}.hero2 .h2kid{height:116px!important;width:76px!important}}
@@ -3025,7 +2972,6 @@ html.lite .gfrays,html.lite .gfbox,html.lite .gfbear,html.lite .gfstars{animatio
 .advday.miss{box-shadow:0 0 0 2px #FFC233}
 .advday.lock{opacity:.5}
 .advbox{position:relative;overflow:hidden;border:3px solid #E5484D}.advbig{font-size:4.5rem;display:block;animation:advpop .8s cubic-bezier(.3,1.6,.5,1)}
-.hcell.xadv .hin{box-shadow:inset 0 0 0 4px #E5484D}.hxadv{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:1.2rem;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 html.lite .advlights b,html.lite .advsky,html.lite .advbulb,html.lite .advpulse,html.lite .advday.now{animation:none}
 
 /* kontrast tlačidiel pri prihlásení a výbere verzie */
@@ -3536,6 +3482,33 @@ html.lite .lgop{animation:none}
 .slst.shake{animation:shake .4s}
 .slsky.done{animation:slGlow 1.6s ease-out}
 @keyframes slGlow{0%{filter:none}40%{filter:drop-shadow(0 0 8px #FFE58A)}100%{filter:none}}
+/* Cestička tém */
+.tpath{position:relative;margin:6px -4px 0;border-radius:28px;background:linear-gradient(180deg,color-mix(in srgb,#7BD389 18%,var(--paper)),color-mix(in srgb,#7BD389 8%,var(--paper)));overflow:hidden}
+.tpath.s-mat{--tc:#3B7BF6}.tpath.s-sjl{--tc:#E2508A}.tpath.s-prv{--tc:#22A65A}
+.tpsvg{position:absolute;left:0;top:0;width:100%;height:calc(100% - 20px);overflow:visible}
+.tpsvg path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.tpsoil{stroke:color-mix(in srgb,#C9A36A 55%,var(--paper));stroke-width:30}
+.tpdone{stroke:color-mix(in srgb,#FFC233 70%,var(--paper));stroke-width:30}
+.tpdash{stroke:rgba(255,255,255,.75);stroke-width:3;stroke-dasharray:2 12}
+.tpdeco{position:absolute;font-size:1.9rem;transform:translate(-50%,0);opacity:.9;pointer-events:none}.tpdeco img{width:40px;height:40px}
+.tpn{position:absolute;transform:translate(-50%,-43px);border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;width:44%;max-width:170px;cursor:pointer;color:var(--ink);font-family:var(--f-body);animation:tpIn .45s backwards cubic-bezier(.3,1.5,.5,1);z-index:1}
+.tpst{position:relative;width:78px;height:78px;border-radius:50%;background:var(--paper);display:grid;place-items:center;box-shadow:0 5px 0 color-mix(in srgb,var(--ink) 18%,transparent),inset 0 -6px 0 color-mix(in srgb,var(--ink) 6%,transparent);border:4px solid color-mix(in srgb,var(--ink) 10%,var(--paper))}
+.tpi{font-size:2.2rem;line-height:1}.tpi img{width:44px;height:44px}
+.tpn.part .tpst{border-color:var(--tc)}
+.tpn.full .tpst{background:radial-gradient(circle at 35% 30%,#FFE58A,#FFC233 60%,#F29E00);border-color:#F29E00;box-shadow:0 5px 0 #C27A00,inset 0 -6px 0 rgba(160,90,0,.25)}
+.tpn.cur{transform:translate(-50%,-50px)}.tpn.cur .tpst{width:92px;height:92px;border-color:#FF7A3D;box-shadow:0 6px 0 #D9541C,0 0 0 8px color-mix(in srgb,#FF7A3D 25%,transparent);animation:tpPulse 1.8s ease-in-out infinite}
+.tpbear{position:absolute;width:58px;height:58px;right:-46px;top:-26px;pointer-events:none}.tpbear svg{width:100%;height:100%}
+.tps{font-size:.95rem;letter-spacing:1px;color:#F2A100;line-height:1;margin-top:4px}.tps em{font-style:normal;color:color-mix(in srgb,var(--ink) 18%,transparent)}
+.tpname{font:800 .82rem/1.15 var(--f-display);text-align:center;background:color-mix(in srgb,var(--paper) 88%,transparent);padding:2px 8px;border-radius:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;hyphens:auto;-webkit-hyphens:auto;max-width:100%}
+.tpday{position:absolute;top:-4px;left:calc(50% - 62px);font:800 .72rem var(--f-display);background:#FF7A3D;color:#fff;border-radius:99px;padding:1px 7px;box-shadow:0 2px 0 #D9541C}
+.tpadv{position:absolute;top:52px;left:calc(50% + 24px);font-size:1.1rem}.tpadv img{width:22px;height:22px}
+.tpn.na{opacity:.45}
+.tpn:active .tpst{transform:scale(.93)}
+@keyframes tpIn{from{opacity:0;transform:translate(-50%,-43px) scale(.6)}}
+@keyframes tpPulse{50%{transform:scale(1.06)}}
+:root[data-theme="dark"] .tpath,:root.fdark .tpath{background:linear-gradient(180deg,#2B2457,#231C4A)}
+:root[data-theme="dark"] .tpsoil,:root.fdark .tpsoil{stroke:#3E3670}
+html.lite .tpn,html.lite .tpn.cur .tpst{animation:none}
 </style>
 <svg width="0" height="0" style="position:absolute\" aria-hidden="true"><defs><radialGradient id="bfur" cx="34%" cy="24%" r="92%"><stop offset="0" stop-color="#E9B67C"/><stop offset=".38" stop-color="#C98949"/><stop offset=".78" stop-color="#975924"/><stop offset="1" stop-color="#673513"/></radialGradient><radialGradient id="bfur2" cx="36%" cy="26%" r="88%"><stop offset="0" stop-color="#E0A465"/><stop offset=".6" stop-color="#A86A33"/><stop offset="1" stop-color="#6A3A18"/></radialGradient><linearGradient id="b3shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#3A1E08" stop-opacity="0"/><stop offset="1" stop-color="#3A1E08" stop-opacity=".38"/></linearGradient><radialGradient id="b3gloss" cx="33%" cy="17%" r="30%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="b3rim" cx="50%" cy="45%" r="55%"><stop offset=".82" stop-color="#FFD9A8" stop-opacity="0"/><stop offset="1" stop-color="#FFD9A8" stop-opacity=".28"/></radialGradient><radialGradient id="bbelly" cx="50%" cy="28%" r="80%"><stop offset="0" stop-color="#FFF2DC"/><stop offset="1" stop-color="#D9AE80"/></radialGradient><radialGradient id="beye" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#6B4028"/><stop offset=".55" stop-color="#2E1A14"/><stop offset="1" stop-color="#1A0E0A"/></radialGradient><radialGradient id="bear" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#F7D6B4"/><stop offset="1" stop-color="#E3AE86"/></radialGradient><radialGradient id="bsnout" cx="42%" cy="30%" r="78%"><stop offset="0" stop-color="#FFF6E6"/><stop offset=".6" stop-color="#F1D4AB"/><stop offset="1" stop-color="#D2A878"/></radialGradient><radialGradient id="bcheek" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FF7F9A" stop-opacity=".8"/><stop offset="1" stop-color="#FF7F9A" stop-opacity="0"/></radialGradient><linearGradient id="bbow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FD3A5"/><stop offset="1" stop-color="#1F9D78"/></linearGradient><radialGradient id="cg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFF4B0"/><stop offset=".45" stop-color="#FFD23F"/><stop offset="1" stop-color="#E09A00"/></radialGradient><linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE77A"/><stop offset="1" stop-color="#C77F00"/></linearGradient></defs><symbol id="coin" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="url(#cg2)"/><circle cx="20" cy="20" r="15.5" fill="url(#cg)" stroke="#B87400" stroke-width="1.2"/><g stroke="#C98200" stroke-width="2" stroke-linecap="round"><path d="M20 7.5v3.5M20 29v3.5M7.5 20h3.5M29 20h3.5M11.2 11.2l2.4 2.4M26.4 26.4l2.4 2.4M28.8 11.2l-2.4 2.4M13.6 26.4l-2.4 2.4"/></g><circle cx="20" cy="20" r="5.5" fill="#FFB800" stroke="#C98200" stroke-width="1.5"/><path d="M12 12.5a11 11 0 0 1 9-4.5" stroke="#FFFBE0" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/></symbol></svg>
 <div class="blobs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
