@@ -16,5 +16,5 @@ function aiGuard(raw) {
   return w;
 }
 function aiMeter(compact) { const L = aiLimit(), u = Math.min(aiUsed(), L), pct = Math.round(u / L * 100); const col = pct >= 100 ? 'var(--bad)' : pct >= 80 ? 'var(--sun)' : 'var(--good)'; return `<div class="aimeter ${compact ? 'cmp' : ''}" role="meter" aria-label="AI dnes" aria-valuemin="0" aria-valuemax="${L}" aria-valuenow="${u}"><div class="aimt"><b>${compact ? '🧸 AI dnes' : 'Využité dnes'}</b><span>${fmt(u)} / ${fmt(L)} tokenov · zostáva ${fmt(L - u)}</span></div><div class="aimb"><i style="width:${pct}%;background:${col}"></i></div>${pct >= 100 ? '<small>Limit je na dnes vyčerpaný. Obnoví sa o polnoci.</small>' : pct >= 80 ? '<small>Blíži sa denný limit.</small>' : ''}</div>`; }
-function getSample() { if (!SAMPLE) SAMPLE = ((window.claude && window.claude.use) ? window.claude.use('sample').catch(() => null) : Promise.resolve(getApiKey() ? keySample(getApiKey()) : null)).then(aiGuard); return SAMPLE; }
+function getSample() { if (!SAMPLE) SAMPLE = ((window.claude && window.claude.use) ? window.claude.use('sample').catch(() => null) : Promise.resolve(getApiKey() ? keySample(getApiKey()) : null).then(s => s || (SRVAI === false ? null : srvAiCheck().then(ok => ok ? serverSample() : null)))).then(aiGuard); return SAMPLE; }
 

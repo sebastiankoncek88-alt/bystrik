@@ -1,7 +1,7 @@
 /* ===== Stav a ukladanie ===== */
 const KEY = 'bystrik.v1';
 let DATA = { profiles: [], current: null, settings: {}, parent: { pin: null }, t: 0 };
-const CHAT_ON = () => !!(DATA.settings.chat && ((window.claude && window.claude.use) || getApiKey()));
+const CHAT_ON = () => !!(DATA.settings.chat && ((window.claude && window.claude.use) || getApiKey() || (typeof SRVAI !== 'undefined' && SRVAI)));
 const COIN = '<svg class="ci" viewBox="0 0 40 40" aria-hidden="true"><use href="#coin"/></svg>';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -134,3 +134,29 @@ function geminiSample(key) {
   return call;
 }
 function keySample(k) { return k.startsWith('sk-ant-') ? apiSample(k) : geminiSample(k); }
+/* AI cez server Bystríka (Supabase Edge Function „ai“): kľúč Gemini je len na serveri, telefón posiela iba prihlasovací token */
+let SRVAI = null; /* null = nezistené, true = beží, false = nie je zapnutá */
+async function srvAiFetch(body) {
+  const t = await supaToken(); let r;
+  try { r = await fetch(SUPA.url + '/functions/v1/ai', { method: 'POST', headers: { apikey: SUPA.key, Authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
+  catch (e) { throw { code: 'network', message: 'Bez pripojenia na internet.' }; }
+  let j = {}; try { j = await r.json(); } catch (e) { }
+  if (!r.ok) { const c = (j.error && j.error.code) || (r.status === 401 ? 'not_granted' : r.status === 429 ? 'rate_limited' : 'api_error'); if (c === 'no_server_key') SRVAI = false; throw { code: c, message: (j.error && j.error.message) || 'HTTP ' + r.status }; }
+  return j;
+}
+let SRVCHK = null;
+function srvAiCheck() { if (!(typeof SUPA_ON === 'function' && SUPA_ON() && AUTH)) return Promise.resolve(false); if (SRVAI !== null) return Promise.resolve(SRVAI); if (!SRVCHK) SRVCHK = srvAiFetch({ ping: true }).then(j => { SRVAI = !!j.ok; }, () => { SRVAI = false; }).then(() => { SRVCHK = null; SAMPLE = null; return SRVAI; }); return SRVCHK; }
+function serverSample() {
+  const call = async (input, opts = {}) => {
+    const messages = typeof input === 'string' ? [{ role: 'user', content: input }] : input.map(m => ({ role: m.role, content: String(m.content) }));
+    const images = opts.images && opts.images.length ? await Promise.all(opts.images.map(async b => ({ mime: b.type && b.type.startsWith('image/') ? b.type : 'image/jpeg', data: await blobB64(b) }))) : [];
+    const j = await srvAiFetch({ messages, images, max: opts.max || 2000, json: !!opts.asJson });
+    try { LAST_USAGE = j.tokens || null; } catch (e) { }
+    const text = String(j.text || '').trim();
+    if (opts.onText) { try { opts.onText({ text, delta: text }); } catch (e) { } }
+    return { text };
+  };
+  call.json = async (input, opts = {}) => { const { text } = await call(input, { ...opts, asJson: true, max: 4000 }); const t = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, ''); const a = t.indexOf('{'), b = t.lastIndexOf('}'); try { return JSON.parse(a >= 0 && b > a ? t.slice(a, b + 1) : t); } catch (e) { throw { code: 'invalid_json', text }; } };
+  call.limits = async () => ({ images: { max: 3 } });
+  return call;
+}

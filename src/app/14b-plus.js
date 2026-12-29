@@ -196,6 +196,7 @@ Object.assign(ACT, {
 /* návrat zo Stripe: ?plus=ok */
 try { if (/[?&]plus=ok/.test(location.search)) { history.replaceState(null, '', location.pathname); setTimeout(async () => { await plusLoad(); if (isPlus()) { toast('⭐ Ďakujeme! Bystrík Plus je aktívny.'); confetti(120); } }, 1500); } } catch (e) { }
 setTimeout(() => { if (AUTH) plusLoad(); }, 2500);
+setTimeout(() => { if (AUTH && SUPA_ON() && !getApiKey()) srvAiCheck().then(ok => { if (ok && ['settings', 'parent', 'notes', 'chat'].includes(UI.view)) render(null); }); }, 3000);
 
 /* výber verzie po prihlásení rodiča (raz): Zadarmo alebo Plus */
 const PLAN_FREE = ['Všetko učivo pre 1.–4. ročník', 'Všetky hry v lunaparku', 'Šatník, obchod a izba', 'Rebríček a priatelia', 'Rodič: týždenný graf a pravidlá pre dieťa'];
